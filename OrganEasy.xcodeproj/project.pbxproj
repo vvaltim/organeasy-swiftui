@@ -10,6 +10,7 @@
 		DD0000000000000000000001 /* OrganEasyWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = DD0000000000000000000003 /* OrganEasyWidgets.appex */; platformFilter = ios; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		AA0000000000000000000005 /* GoogleMobileAds in Frameworks */ = {isa = PBXBuildFile; productRef = AA0000000000000000000003 /* GoogleMobileAds */; };
 		AA0000000000000000000014 /* FirebaseAnalyticsCore in Frameworks */ = {isa = PBXBuildFile; productRef = AA0000000000000000000011 /* FirebaseAnalyticsCore */; };
+		AA0000000000000000000021 /* Clarity in Frameworks */ = {isa = PBXBuildFile; productRef = AA0000000000000000000022 /* Clarity */; };
 		AA0000000000000000000017 /* FirebaseRemoteConfig in Frameworks */ = {isa = PBXBuildFile; productRef = AA0000000000000000000018 /* FirebaseRemoteConfig */; };
 		AA0000000000000000000015 /* FirebaseAuth in Frameworks */ = {isa = PBXBuildFile; productRef = AA0000000000000000000012 /* FirebaseAuth */; };
 		AA0000000000000000000016 /* FirebaseFirestore in Frameworks */ = {isa = PBXBuildFile; productRef = AA0000000000000000000013 /* FirebaseFirestore */; };
@@ -109,6 +110,7 @@
 				AA0000000000000000000015 /* FirebaseAuth in Frameworks */,
 				AA0000000000000000000016 /* FirebaseFirestore in Frameworks */,
 				AA0000000000000000000017 /* FirebaseRemoteConfig in Frameworks */,
+				AA0000000000000000000021 /* Clarity in Frameworks */,
 			);
 		};
 		BB0000000000000000000005 /* Frameworks */ = {
@@ -198,6 +200,7 @@
 				AA0000000000000000000012 /* FirebaseAuth */,
 				AA0000000000000000000013 /* FirebaseFirestore */,
 				AA0000000000000000000018 /* FirebaseRemoteConfig */,
+				AA0000000000000000000022 /* Clarity */,
 			);
 			productName = MyApp;
 			productReference = 000000000000000000000120 /* OrganEasy.app */;
@@ -276,6 +279,7 @@
 			packageReferences = (
 				AA0000000000000000000001 /* XCRemoteSwiftPackageReference "swift-package-manager-google-mobile-ads" */,
 				AA0000000000000000000010 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */,
+				AA0000000000000000000020 /* XCRemoteSwiftPackageReference "clarity-apps" */,
 			);
 			preferredProjectObjectVersion = 90;
 			productRefGroup = 000000000000000000000020 /* Products */;
@@ -784,6 +788,14 @@
 				minimumVersion = 13.1.1;
 			};
 		};
+		AA0000000000000000000020 /* XCRemoteSwiftPackageReference "clarity-apps" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/microsoft/clarity-apps";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 4.1.2;
+			};
+		};
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
@@ -811,6 +823,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = AA0000000000000000000010 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
 			productName = FirebaseRemoteConfig;
+		};
+		AA0000000000000000000022 /* Clarity */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = AA0000000000000000000020 /* XCRemoteSwiftPackageReference "clarity-apps" */;
+			productName = Clarity;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};
