@@ -13,6 +13,18 @@ final class SummaryAIAccess: ObservableObject {
     @Published private(set) var isLoadingVideo = false
     @Published private(set) var wasVideoDismissed = false
 
+    /// Buttons that need a video stay off until it is loaded (a failed first load opens them anyway).
+    var isRewardedPending: Bool { AdsCoordinator.shared.isRewardedPending }
+
+    private var cancellable: AnyCancellable?
+
+    private init() {
+        // Redraw the buttons when the rewarded video finishes loading.
+        cancellable = AdsCoordinator.shared.objectWillChange.sink { [weak self] _ in
+            self?.objectWillChange.send()
+        }
+    }
+
     var isUnlocked: Bool {
         if ShowcaseMode.isEnabled { return true }
         guard let unlockedUntil else { return false }
@@ -43,7 +55,7 @@ final class SummaryAIAccess: ObservableObject {
             AppAnalytics.log("ad_reward", ["placement": "assistant_unlock"])
             unlockedUntil = Date.now.addingTimeInterval(Constants.unlockDuration)
         case .unavailable:
-            AppAnalytics.log("ad_fail", ["format": "rewarded", "error": "unavailable"])
+            // No error shown: the reward is granted anyway (ad_unavailable is logged by AdsCoordinator).
             unlockedUntil = Date.now.addingTimeInterval(Constants.unlockDuration)
         case .dismissed:
             AppAnalytics.log("ad_show", ["format": "rewarded", "placement": "assistant_unlock"])

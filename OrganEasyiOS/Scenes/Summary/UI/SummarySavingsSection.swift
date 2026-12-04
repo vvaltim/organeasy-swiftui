@@ -46,7 +46,7 @@ struct SummarySavingsSection: View {
                             .fontWeight(.semibold)
                             .frame(maxWidth: .infinity)
                     }
-                    .disabled(access.isLoadingVideo)
+                    .disabled(access.isLoadingVideo || (!hasAccess && access.isRewardedPending))
                     .accessibilityIdentifier("savingsButton")
 
                     SummaryVideoNotice(hasAccess: hasAccess)

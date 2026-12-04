@@ -19,6 +19,9 @@ final class AdsCoordinator: ObservableObject {
     @Published private(set) var canShowAds = false
     /// True in Europe, where the app has no ads and nothing to remove.
     @Published private(set) var adsUnavailableHere = false
+    /// True only while the first rewarded video is still loading. Buttons that need a video stay disabled
+    /// meanwhile; if loading fails, they open anyway and the reward is granted without a video.
+    @Published private(set) var isRewardedPending = false
 
     private var didPrepare = false
     private var rewardedPresenter: RewardedPresenter?
@@ -26,8 +29,16 @@ final class AdsCoordinator: ObservableObject {
     private var interstitial: InterstitialAd?
     private var appOpen: AppOpenAd?
     private var appOpenLoadedAt = Date.distantPast
+    private var rewarded: RewardedAd?
     private var isLoadingInterstitial = false
     private var isLoadingAppOpen = false
+    private var isLoadingRewarded = false
+    private var rewardedLoadFailed = false
+    private var rewardedRetry: TimeInterval = 30
+    /// One pending retry per format, so failures never stack parallel retry chains.
+    private var interstitialRetryTask: Task<Void, Never>?
+    private var appOpenRetryTask: Task<Void, Never>?
+    private var rewardedRetryTask: Task<Void, Never>?
     private var interstitialRetry: TimeInterval = 30
     private var appOpenRetry: TimeInterval = 30
     private var lastFullScreen = Date.distantPast
@@ -67,6 +78,7 @@ final class AdsCoordinator: ObservableObject {
     func preloadAll() {
         guard isEligible else { return }
         loadInterstitial()
+        loadRewarded()
         if AdsConfig.appOpenEnabled { loadAppOpen() }
     }
 
@@ -77,23 +89,58 @@ final class AdsCoordinator: ObservableObject {
     }
 
     func presentRewarded() async -> RewardedOutcome {
+        let placement = "assistant_unlock"
         guard canShowAds, let controller = UIApplication.shared.topViewController else {
+            AppAnalytics.log("ad_unavailable", ["format": "rewarded", "reason": "no_controller", "placement": placement])
+            return .unavailable
+        }
+        guard let ad = rewarded else {
+            // The button is only active with a ready video, so this is rare: reward anyway, load the next one.
+            AppAnalytics.log("ad_unavailable", ["format": "rewarded", "reason": "not_loaded", "placement": placement])
+            loadRewarded()
             return .unavailable
         }
 
-        do {
-            let ad = try await RewardedAd.load(with: AdUnits.rewarded, request: Self.request())
-            let presenter = RewardedPresenter(ad: ad)
-            rewardedPresenter = presenter
-            isFullScreenShowing = true
-            let outcome = await presenter.present(from: controller)
-            isFullScreenShowing = false
-            lastFullScreen = .now
-            rewardedPresenter = nil
-            return outcome
-        } catch {
-            print("Failed to load rewarded ad: \(error)")
-            return .unavailable
+        rewarded = nil
+        let presenter = RewardedPresenter(ad: ad)
+        rewardedPresenter = presenter
+        isFullScreenShowing = true
+        let outcome = await presenter.present(from: controller)
+        isFullScreenShowing = false
+        lastFullScreen = .now
+        rewardedPresenter = nil
+        if outcome == .unavailable {
+            AppAnalytics.log("ad_unavailable", ["format": "rewarded", "reason": "show_failed", "placement": placement])
+        }
+        loadRewarded()
+        return outcome
+    }
+
+    private func loadRewarded() {
+        guard isEligible, rewarded == nil, !isLoadingRewarded, rewardedRetryTask == nil else { return }
+        isLoadingRewarded = true
+        isRewardedPending = !rewardedLoadFailed
+        Task { @MainActor in
+            do {
+                let ad = try await RewardedAd.load(with: AdUnits.rewarded, request: Self.request())
+                self.rewarded = ad
+                self.rewardedRetry = 30
+                self.rewardedLoadFailed = false
+                self.isLoadingRewarded = false
+                self.isRewardedPending = false
+            } catch {
+                AppAnalytics.log("ad_fail", ["format": "rewarded", "error": AppAnalytics.error(error)])
+                self.isLoadingRewarded = false
+                self.rewardedLoadFailed = true
+                self.isRewardedPending = false
+                let delay = self.rewardedRetry
+                self.rewardedRetry = min(120, delay * 2)
+                self.rewardedRetryTask = Task { @MainActor in
+                    try? await Task.sleep(for: .seconds(delay))
+                    self.rewardedRetryTask = nil
+                    self.loadRewarded()
+                }
+            }
         }
     }
 
@@ -129,21 +176,26 @@ final class AdsCoordinator: ObservableObject {
     }
 
     private func loadInterstitial() {
-        guard isEligible, interstitial == nil, !isLoadingInterstitial else { return }
+        guard isEligible, interstitial == nil, !isLoadingInterstitial, interstitialRetryTask == nil else { return }
         isLoadingInterstitial = true
         Task { @MainActor in
-            defer { self.isLoadingInterstitial = false }
             do {
                 let ad = try await InterstitialAd.load(with: AdUnits.interstitial, request: Self.request())
                 self.interstitial = ad
                 self.interstitialRetry = 30
+                self.isLoadingInterstitial = false
                 AppAnalytics.log("ad_show", ["format": "interstitial", "placement": "loaded"])
             } catch {
                 AppAnalytics.log("ad_fail", ["format": "interstitial", "error": AppAnalytics.error(error)])
+                // Clear the flag before retrying: the retry runs after the wait, as a single pending task.
+                self.isLoadingInterstitial = false
                 let delay = self.interstitialRetry
                 self.interstitialRetry = min(120, delay * 2)
-                try? await Task.sleep(for: .seconds(delay))
-                self.loadInterstitial()
+                self.interstitialRetryTask = Task { @MainActor in
+                    try? await Task.sleep(for: .seconds(delay))
+                    self.interstitialRetryTask = nil
+                    self.loadInterstitial()
+                }
             }
         }
     }
@@ -151,22 +203,26 @@ final class AdsCoordinator: ObservableObject {
     // MARK: - App open
 
     private func loadAppOpen() {
-        guard isEligible, AdsConfig.appOpenEnabled, !isLoadingAppOpen else { return }
+        guard isEligible, AdsConfig.appOpenEnabled, !isLoadingAppOpen, appOpenRetryTask == nil else { return }
         if appOpen != nil, Date.now.timeIntervalSince(appOpenLoadedAt) < 4 * 3600 { return }
         isLoadingAppOpen = true
         Task { @MainActor in
-            defer { self.isLoadingAppOpen = false }
             do {
                 let ad = try await AppOpenAd.load(with: AdUnits.appOpen, request: Self.request())
                 self.appOpen = ad
                 self.appOpenLoadedAt = .now
                 self.appOpenRetry = 30
+                self.isLoadingAppOpen = false
             } catch {
                 AppAnalytics.log("ad_fail", ["format": "app_open", "error": AppAnalytics.error(error)])
+                self.isLoadingAppOpen = false
                 let delay = self.appOpenRetry
                 self.appOpenRetry = min(120, delay * 2)
-                try? await Task.sleep(for: .seconds(delay))
-                self.loadAppOpen()
+                self.appOpenRetryTask = Task { @MainActor in
+                    try? await Task.sleep(for: .seconds(delay))
+                    self.appOpenRetryTask = nil
+                    self.loadAppOpen()
+                }
             }
         }
     }

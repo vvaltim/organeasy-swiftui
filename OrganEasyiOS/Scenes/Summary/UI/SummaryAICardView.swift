@@ -54,7 +54,7 @@ struct SummaryAICardView: View {
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.bordered)
-                .disabled(isAnalyzing || access.isLoadingVideo)
+                .disabled(isAnalyzing || access.isLoadingVideo || (!hasAccess && access.isRewardedPending))
                 .accessibilityIdentifier("analyzeMonth")
 
                 Button {
@@ -65,7 +65,7 @@ struct SummaryAICardView: View {
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.borderedProminent)
-                .disabled(access.isLoadingVideo)
+                .disabled(access.isLoadingVideo || (!hasAccess && access.isRewardedPending))
                 .accessibilityIdentifier("openChat")
             }
 
