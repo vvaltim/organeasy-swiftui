@@ -8,9 +8,9 @@ import Foundation
 enum AdsConfig {
     private static let defaults: [String: NSObject] = [
         "ads_interstitial_every": 2 as NSNumber,
-        "ads_interstitial_cooldown_s": 60 as NSNumber,
+        "ads_interstitial_cooldown_s": 150 as NSNumber,
         "ads_app_open_enabled": true as NSNumber,
-        "ads_app_open_cooldown_s": 180 as NSNumber,
+        "ads_app_open_cooldown_s": 14400 as NSNumber,
         "ads_banner_enabled": true as NSNumber,
     ]
 
@@ -29,8 +29,8 @@ enum AdsConfig {
     }
 
     static var interstitialEvery: Int { max(1, number("ads_interstitial_every")) }
-    static var interstitialCooldown: TimeInterval { TimeInterval(max(10, number("ads_interstitial_cooldown_s"))) }
+    static var interstitialCooldown: TimeInterval { TimeInterval(max(150, number("ads_interstitial_cooldown_s"))) }
     static var appOpenEnabled: Bool { number("ads_app_open_enabled") != 0 }
-    static var appOpenCooldown: TimeInterval { TimeInterval(max(30, number("ads_app_open_cooldown_s"))) }
+    static var appOpenCooldown: TimeInterval { TimeInterval(max(14400, number("ads_app_open_cooldown_s"))) }
     static var bannerEnabled: Bool { number("ads_banner_enabled") != 0 }
 }

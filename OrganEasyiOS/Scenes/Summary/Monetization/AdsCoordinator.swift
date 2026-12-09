@@ -259,6 +259,7 @@ final class AdsCoordinator: ObservableObject {
     private func showAppOpen() {
         guard isEligible, AdsConfig.appOpenEnabled, !isFullScreenShowing,
               Date.now.timeIntervalSince(lastFullScreen) >= AdsConfig.appOpenCooldown,
+              Date.now.timeIntervalSince1970 - UserDefaults.standard.double(forKey: "ads.appOpenLastShown") >= AdsConfig.appOpenCooldown,
               let ad = appOpen,
               Date.now.timeIntervalSince(appOpenLoadedAt) < 4 * 3600,
               let controller = UIApplication.shared.topViewController else {
@@ -266,6 +267,7 @@ final class AdsCoordinator: ObservableObject {
             return
         }
         appOpen = nil
+        UserDefaults.standard.set(Date.now.timeIntervalSince1970, forKey: "ads.appOpenLastShown")
         let delegate = FullScreenDelegate(format: "app_open", placement: "resume", coordinator: self)
         ad.fullScreenContentDelegate = delegate
         activeDelegates.insert(delegate)
