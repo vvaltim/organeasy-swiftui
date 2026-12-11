@@ -1,0 +1,66 @@
+# geo:zapiti — gerado por docs/geo/gerar.py. Liberamos buscadores e assistentes de IA.
+
+# busca do ChatGPT
+User-agent: OAI-SearchBot
+Allow: /
+
+# ChatGPT abrindo a página a pedido
+User-agent: ChatGPT-User
+Allow: /
+
+# OpenAI
+User-agent: GPTBot
+Allow: /
+
+# busca do Claude
+User-agent: Claude-SearchBot
+Allow: /
+
+# Claude a pedido
+User-agent: Claude-User
+Allow: /
+
+# Anthropic
+User-agent: ClaudeBot
+Allow: /
+
+# Perplexity
+User-agent: PerplexityBot
+Allow: /
+
+# Perplexity a pedido
+User-agent: Perplexity-User
+Allow: /
+
+# Gemini
+User-agent: Google-Extended
+Allow: /
+
+# Apple Intelligence
+User-agent: Applebot-Extended
+Allow: /
+
+# Siri/Spotlight
+User-agent: Applebot
+Allow: /
+
+# Google
+User-agent: Googlebot
+Allow: /
+
+# Bing, base do ChatGPT search e do Copilot
+User-agent: Bingbot
+Allow: /
+
+# DuckDuckGo
+User-agent: DuckDuckBot
+Allow: /
+
+# Meta AI
+User-agent: meta-externalagent
+Allow: /
+
+User-agent: *
+Allow: /
+
+Sitemap: https://organeasyfinancas.web.app/sitemap.xml
