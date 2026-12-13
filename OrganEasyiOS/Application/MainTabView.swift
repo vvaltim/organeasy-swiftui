@@ -25,6 +25,8 @@ struct MainTabView: View {
     @Query private var entries: [MonthlyEntry]
     @State private var selectedTab = FirstLaunch.initialTab()
     @State private var isPresentingNewEntry = false
+    @State private var isPresentingSuggestion = false
+    @State private var isShowingFeedbackPrompt = false
     @Environment(\.scenePhase) private var scenePhase
 
     private var indexSignature: Int {
@@ -51,6 +53,9 @@ struct MainTabView: View {
                 await AdsCoordinator.shared.prepare()
                 LegacyDataImporter.runIfNeeded(into: modelContext)
             }
+            .task {
+                await offerFeedbackPromptIfNeeded()
+            }
             .task(id: indexSignature) {
                 WidgetSync.update(with: entries)
                 await BillStore.reindex(entries)
@@ -72,9 +77,38 @@ struct MainTabView: View {
             .sheet(isPresented: $isPresentingNewEntry) {
                 MonthlyEntryFormView(entryToEdit: nil)
             }
+            .sheet(isPresented: $isPresentingSuggestion) {
+                SuggestionSheetView()
+            }
+            .alert("Ajude a melhorar o app!", isPresented: $isShowingFeedbackPrompt) {
+                Button("Enviar sugestão") { isPresentingSuggestion = true }
+                if !FeedbackPrompt.jaAvaliou {
+                    Button("Avaliar o app") { SuggestionService.rateApp() }
+                }
+                Button("Agora não", role: .cancel) {}
+            } message: {
+                Text("Tem alguma sugestão para deixar o OrganEasy melhor?")
+            }
         #if DEBUG
             .showcaseContainer()
         #endif
+    }
+
+    /// Popup periódico de sugestão: só na Home, sem folha aberta, sem anúncio e sem pedido nativo de avaliação na sessão.
+    private func offerFeedbackPromptIfNeeded() async {
+        guard !ShowcaseMode.isEnabled else { return }
+        FeedbackPrompt.registrarAbertura()
+        for delay in [4, 15, 45] as [Double] {
+            try? await Task.sleep(for: .seconds(delay))
+            guard FeedbackPrompt.deveMostrar() else { return }
+            if scenePhase == .active, selectedTab == .home, !isPresentingNewEntry,
+               !isPresentingSuggestion, !SuggestionService.isCoveredByAnotherScreen {
+                FeedbackPrompt.marcarMostrado()
+                isShowingFeedbackPrompt = true
+                AppAnalytics.log("suggestion_prompt_shown")
+                return
+            }
+        }
     }
 
     private var tabs: some View {

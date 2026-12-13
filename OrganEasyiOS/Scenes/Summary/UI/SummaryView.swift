@@ -16,6 +16,7 @@ struct SummaryView: View {
     @State private var statement: Statement?
     @State private var importFailure: LocalizedStringKey?
     @State private var didOpenDebugFile = false
+    @State private var isShowingSuggestion = false
 
     private var entries: [SummaryEntry] {
         allEntries.map(SummaryEntry.init(entry:))
@@ -56,6 +57,19 @@ struct SummaryView: View {
                                     systemImage: engagement.remindersEnabled ? "bell.slash" : "bell"
                                 )
                             }
+                            Divider()
+                            Button {
+                                isShowingSuggestion = true
+                            } label: {
+                                Label("Enviar sugestão", systemImage: "text.bubble")
+                            }
+                            .accessibilityIdentifier("sendSuggestion")
+                            Button {
+                                SuggestionService.rateApp()
+                            } label: {
+                                Label("Avaliar o app", systemImage: "star")
+                            }
+                            .accessibilityIdentifier("rateApp")
                         } label: {
                             Label("Importar ou exportar dados", systemImage: SummaryIcon.transfer.rawValue)
                         }
@@ -80,6 +94,9 @@ struct SummaryView: View {
         }
         .sheet(isPresented: $isShowingRemoveAds) {
             RemoveAdsView(promotionEnd: promotionEnd)
+        }
+        .sheet(isPresented: $isShowingSuggestion) {
+            SuggestionSheetView()
         }
         .sheet(item: $statement) { statement in
             StatementImportView(statement: statement)
