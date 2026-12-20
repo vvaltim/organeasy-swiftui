@@ -34,6 +34,12 @@
             "state": "translated",
             "value": "Usiamo questo identificativo per mostrarti annunci più pertinenti."
           }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Utilizamos este identificador para lhe mostrar anúncios mais relevantes."
+          }
         }
       }
     }
