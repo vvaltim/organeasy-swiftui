@@ -27,6 +27,7 @@ struct MainTabView: View {
     @State private var isPresentingNewEntry = false
     @State private var isPresentingSuggestion = false
     @State private var isShowingFeedbackPrompt = false
+    @ObservedObject private var ads = AdsCoordinator.shared
     @Environment(\.scenePhase) private var scenePhase
 
     private var indexSignature: Int {
@@ -80,6 +81,9 @@ struct MainTabView: View {
             .sheet(isPresented: $isPresentingSuggestion) {
                 SuggestionSheetView()
             }
+            .sheet(isPresented: Binding(get: { ads.isAskingConsent }, set: { _ in })) {
+                AdConsentView { ads.consentContinue() }
+            }
             .alert("Ajude a melhorar o app!", isPresented: $isShowingFeedbackPrompt) {
                 Button("Enviar sugestão") { isPresentingSuggestion = true }
                 if !FeedbackPrompt.jaAvaliou {
@@ -100,7 +104,7 @@ struct MainTabView: View {
         FeedbackPrompt.registrarAbertura()
         for delay in [4, 15, 45] as [Double] {
             try? await Task.sleep(for: .seconds(delay))
-            guard FeedbackPrompt.deveMostrar() else { return }
+            guard FeedbackPrompt.deveMostrar(), !AdConsent.shownThisSession else { return }
             if scenePhase == .active, selectedTab == .home, !isPresentingNewEntry,
                !isPresentingSuggestion, !SuggestionService.isCoveredByAnotherScreen {
                 FeedbackPrompt.marcarMostrado()

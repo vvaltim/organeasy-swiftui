@@ -1,0 +1,42 @@
+{
+  "sourceLanguage": "pt-BR",
+  "strings": {
+    "NSUserTrackingUsageDescription": {
+      "comment": "Pedido de rastreamento da Apple (ATT)",
+      "extractionState": "manual",
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usamos este identificador para mostrar anúncios mais relevantes para você."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "We use this identifier to show you more relevant ads."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usamos este identificador para mostrarte anuncios más relevantes."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nous utilisons cet identifiant pour vous montrer des publicités plus pertinentes."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usiamo questo identificativo per mostrarti annunci più pertinenti."
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

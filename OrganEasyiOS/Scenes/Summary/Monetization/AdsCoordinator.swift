@@ -4,8 +4,9 @@ import SwiftUI
 import UIKit
 
 /// Ads run only outside Europe. In the EEA, the UK and Switzerland the app
-/// shows no ads and no consent form. The app does not track users, so there is
-/// no ATT prompt, and every ad request is non-personalized.
+/// shows no ads and no consent form. From the second launch, before the first ad,
+/// the app explains its ads (AdConsentView) and "Continuar" opens the ATT prompt.
+/// Ads are personalized only when tracking is authorized (AdConsent).
 @MainActor
 final class AdsCoordinator: ObservableObject {
     static let shared = AdsCoordinator()
@@ -22,6 +23,8 @@ final class AdsCoordinator: ObservableObject {
     /// True only while the first rewarded video is still loading. Buttons that need a video stay disabled
     /// meanwhile; if loading fails, they open anyway and the reward is granted without a video.
     @Published private(set) var isRewardedPending = false
+    /// True while the ad explanation (AdConsentView) is on screen; ads wait for it.
+    @Published private(set) var isAskingConsent = false
 
     private var didPrepare = false
     private var rewardedPresenter: RewardedPresenter?
@@ -69,6 +72,7 @@ final class AdsCoordinator: ObservableObject {
         UserDefaults.standard.set(sessionCount, forKey: "ads.sessionCount")
 
         await PurchaseStore.shared.refreshEntitlements()
+        await runConsentIfNeeded()
         MobileAds.shared.requestConfiguration.maxAdContentRating = .parentalGuidance
         await MobileAds.shared.start()
         canShowAds = true
@@ -80,6 +84,29 @@ final class AdsCoordinator: ObservableObject {
         loadInterstitial()
         loadRewarded()
         if AdsConfig.appOpenEnabled { loadAppOpen() }
+    }
+
+    /// Second launch onwards: explanation → ATT, once, before any ad loads. Who never sees ads is not asked.
+    private func runConsentIfNeeded() async {
+        AdConsent.registerOpen()
+        guard !PurchaseStore.shared.isAdsRemoved, !PurchaseStore.shared.isPremium,
+              AdConsent.shouldShowPopup() else { return }
+        AdConsent.markShown()
+        try? await Task.sleep(for: .seconds(1))
+        isAskingConsent = true
+        AppAnalytics.log("consent_popup_view")
+        while isAskingConsent {
+            try? await Task.sleep(for: .milliseconds(200))
+        }
+        // The ATT alert only appears with the app active and the sheet gone.
+        try? await Task.sleep(for: .milliseconds(600))
+        await AdConsent.requestTracking()
+        AppAnalytics.log("consent_att_result", ["authorized": AdConsent.nonPersonalized ? 0 : 1])
+    }
+
+    /// "Continuar" on AdConsentView.
+    func consentContinue() {
+        isAskingConsent = false
     }
 
     /// Uses only the device region. No consent form or Google location check.
@@ -238,7 +265,8 @@ final class AdsCoordinator: ObservableObject {
 
         if !didHandleLaunch {
             didHandleLaunch = true
-            guard sessionCount >= 2 else { return }
+            // No app-open ad right after the explanation and the ATT alert.
+            guard sessionCount >= 2, !AdConsent.shownThisSession else { return }
             // At launch, show only if it loads within 4 seconds.
             for _ in 0..<8 where appOpen == nil && isEligible {
                 loadAppOpen()
@@ -301,11 +329,14 @@ final class AdsCoordinator: ObservableObject {
         ])
     }
 
+    /// Reads ATT on every request: personalized only when tracking is authorized.
     static func request() -> Request {
         let request = Request()
-        let extras = Extras()
-        extras.additionalParameters = ["npa": "1"]
-        request.register(extras)
+        if AdConsent.nonPersonalized {
+            let extras = Extras()
+            extras.additionalParameters = ["npa": "1"]
+            request.register(extras)
+        }
         return request
     }
 }

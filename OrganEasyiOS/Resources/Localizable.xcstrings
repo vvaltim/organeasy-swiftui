@@ -8294,6 +8294,90 @@
           }
         }
       }
+    },
+    "Anúncios que mantêm o app grátis": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ads that keep the app free"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anuncios que mantienen la app gratis"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Des publicités pour garder l'app gratuite"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Annunci che mantengono l'app gratis"
+          }
+        }
+      }
+    },
+    "Ao continuar, você concorda com os [Termos de Uso](https://organeasyfinancas.web.app/termos) e a [Política de Privacidade](https://organeasyfinancas.web.app/privacidade).": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "By continuing, you agree to the [Terms of Use](https://organeasyfinancas.web.app/termos) and the [Privacy Policy](https://organeasyfinancas.web.app/privacidade)."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Al continuar, aceptas los [Términos de uso](https://organeasyfinancas.web.app/termos) y la [Política de privacidad](https://organeasyfinancas.web.app/privacidade)."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En continuant, vous acceptez les [Conditions d'utilisation](https://organeasyfinancas.web.app/termos) et la [Politique de confidentialité](https://organeasyfinancas.web.app/privacidade)."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continuando, accetti i [Termini d'uso](https://organeasyfinancas.web.app/termos) e l'[Informativa sulla privacy](https://organeasyfinancas.web.app/privacidade)."
+          }
+        }
+      }
+    },
+    "Os anúncios pagam o app. A seguir, o iPhone vai perguntar se podemos usar sua atividade para mostrar anúncios mais do seu interesse. Você escolhe, e nada muda no app se recusar.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ads pay for the app. Next, your iPhone will ask if we can use your activity to show ads that match your interests. It's your choice, and nothing changes in the app if you say no."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los anuncios pagan la app. A continuación, el iPhone te preguntará si podemos usar tu actividad para mostrarte anuncios más de tu interés. Tú eliges, y nada cambia en la app si lo rechazas."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les publicités financent l'app. Ensuite, votre iPhone va demander si nous pouvons utiliser votre activité pour afficher des publicités plus proches de vos intérêts. C'est vous qui choisissez, et rien ne change dans l'app si vous refusez."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gli annunci pagano l'app. Subito dopo, l'iPhone ti chiederà se possiamo usare la tua attività per mostrarti annunci più in linea con i tuoi interessi. Scegli tu, e nell'app non cambia nulla se rifiuti."
+          }
+        }
+      }
     }
   },
   "version": "1.3"

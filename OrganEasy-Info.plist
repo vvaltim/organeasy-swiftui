@@ -212,5 +212,7 @@
 			<string>3qcr597p9d.skadnetwork</string>
 		</dict>
 	</array>
+	<key>NSUserTrackingUsageDescription</key>
+	<string>Usamos este identificador para mostrar anúncios mais relevantes para você.</string>
 </dict>
 </plist>
