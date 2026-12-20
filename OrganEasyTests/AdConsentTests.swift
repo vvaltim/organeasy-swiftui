@@ -21,8 +21,7 @@ final class AdConsentTests: XCTestCase {
         AdConsent.registerOpen()
     }
 
-    func testFirstLaunchNeverShowsSecondLaunchShows() {
-        newLaunch()
+    func testFirstLaunchShows() {
         XCTAssertFalse(AdConsent.shouldShowPopup())
         newLaunch()
         XCTAssertTrue(AdConsent.shouldShowPopup())
@@ -36,7 +35,7 @@ final class AdConsentTests: XCTestCase {
     }
 
     func testShownOnlyOnceEvenIfAttStillUndetermined() {
-        newLaunch(); newLaunch()
+        newLaunch()
         AdConsent.markShown()
         XCTAssertTrue(AdConsent.shownThisSession)
         newLaunch()
@@ -45,7 +44,7 @@ final class AdConsentTests: XCTestCase {
     }
 
     func testAnsweredAttSkipsPopup() {
-        newLaunch(); newLaunch()
+        newLaunch()
         status = .denied
         XCTAssertFalse(AdConsent.shouldShowPopup())
     }

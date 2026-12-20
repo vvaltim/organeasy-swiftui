@@ -8351,30 +8351,30 @@
         }
       }
     },
-    "Os anúncios pagam o app. A seguir, o iPhone vai perguntar se podemos usar sua atividade para mostrar anúncios mais do seu interesse. Você escolhe, e nada muda no app se recusar.": {
+    "Os anúncios pagam o app. A seguir, o aparelho vai perguntar se podemos usar sua atividade para mostrar anúncios mais do seu interesse. Você escolhe, e nada muda no app se recusar.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ads pay for the app. Next, your iPhone will ask if we can use your activity to show ads that match your interests. It's your choice, and nothing changes in the app if you say no."
+            "value": "Ads pay for the app. Next, your device will ask if we can use your activity to show ads that match your interests. It's your choice, and nothing changes in the app if you say no."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Los anuncios pagan la app. A continuación, el iPhone te preguntará si podemos usar tu actividad para mostrarte anuncios más de tu interés. Tú eliges, y nada cambia en la app si lo rechazas."
+            "value": "Los anuncios pagan la app. A continuación, el dispositivo te preguntará si podemos usar tu actividad para mostrarte anuncios más de tu interés. Tú eliges, y nada cambia en la app si lo rechazas."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Les publicités financent l'app. Ensuite, votre iPhone va demander si nous pouvons utiliser votre activité pour afficher des publicités plus proches de vos intérêts. C'est vous qui choisissez, et rien ne change dans l'app si vous refusez."
+            "value": "Les publicités financent l'app. Ensuite, votre appareil va demander si nous pouvons utiliser votre activité pour afficher des publicités plus proches de vos intérêts. C'est vous qui choisissez, et rien ne change dans l'app si vous refusez."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gli annunci pagano l'app. Subito dopo, l'iPhone ti chiederà se possiamo usare la tua attività per mostrarti annunci più in linea con i tuoi interessi. Scegli tu, e nell'app non cambia nulla se rifiuti."
+            "value": "Gli annunci pagano l'app. Subito dopo, il dispositivo ti chiederà se possiamo usare la tua attività per mostrarti annunci più in linea con i tuoi interessi. Scegli tu, e nell'app non cambia nulla se rifiuti."
           }
         }
       }

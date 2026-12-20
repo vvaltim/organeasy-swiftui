@@ -15,7 +15,7 @@ struct AdConsentView: View {
                 .font(.title2)
                 .fontWeight(.semibold)
 
-            Text("Os anúncios pagam o app. A seguir, o iPhone vai perguntar se podemos usar sua atividade para mostrar anúncios mais do seu interesse. Você escolhe, e nada muda no app se recusar.")
+            Text("Os anúncios pagam o app. A seguir, o aparelho vai perguntar se podemos usar sua atividade para mostrar anúncios mais do seu interesse. Você escolhe, e nada muda no app se recusar.")
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
 

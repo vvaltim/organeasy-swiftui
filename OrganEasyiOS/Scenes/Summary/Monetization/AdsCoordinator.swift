@@ -4,7 +4,7 @@ import SwiftUI
 import UIKit
 
 /// Ads run only outside Europe. In the EEA, the UK and Switzerland the app
-/// shows no ads and no consent form. From the second launch, before the first ad,
+/// shows no ads and no consent form. From the first launch, before any ad is loaded,
 /// the app explains its ads (AdConsentView) and "Continuar" opens the ATT prompt.
 /// Ads are personalized only when tracking is authorized (AdConsent).
 @MainActor
@@ -86,7 +86,7 @@ final class AdsCoordinator: ObservableObject {
         if AdsConfig.appOpenEnabled { loadAppOpen() }
     }
 
-    /// Second launch onwards: explanation → ATT, once, before any ad loads. Who never sees ads is not asked.
+    /// First launch onwards: explanation → ATT, once, before any ad loads. Who never sees ads is not asked.
     private func runConsentIfNeeded() async {
         AdConsent.registerOpen()
         guard !PurchaseStore.shared.isAdsRemoved, !PurchaseStore.shared.isPremium,

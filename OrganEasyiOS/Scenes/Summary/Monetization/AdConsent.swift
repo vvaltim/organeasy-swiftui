@@ -2,14 +2,13 @@ import AppTrackingTransparency
 import Foundation
 
 /// Consentimento de anúncios (diretriz de publicação, seção 3). Módulo autocontido em UserDefaults:
-/// - 1ª abertura: nada;
-/// - a partir da 2ª abertura, antes do primeiro anúncio da sessão, se o pedido de rastreamento da Apple (ATT)
+/// - já na 1ª abertura após instalar, antes de qualquer anúncio, se o pedido de rastreamento da Apple (ATT)
 ///   ainda não foi respondido e o popup nunca apareceu: o app mostra a própria explicação (AdConsentView) e,
-///   no "Continuar", abre o ATT;
+///   no "Continuar", abre o ATT (regra de 20/12/2026: o revisor abre o app uma vez só);
 /// - anúncio personalizado só com ATT "autorizado"; nos outros casos, não personalizado (npa=1).
 /// Sem formulário do Google (UMP): na Europa, Reino Unido e Suíça o app não mostra anúncios.
 enum AdConsent {
-    static let minimumOpens = 2
+    static let minimumOpens = 1
 
     // MARK: - Dependências (trocáveis nos testes)
 
