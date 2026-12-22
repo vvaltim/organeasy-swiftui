@@ -36,40 +36,18 @@ enum InvestmentFormat {
     }
 }
 
+/// Posição no ranking, no lugar do ticker que já é o título da linha.
 struct InvestmentTile: View {
-    let asset: InvestmentAsset
+    let position: Int
     let tint: Color
 
-    private var initials: String {
-        String(asset.symbol.prefix(asset.kind == .treasury ? 1 : 4))
-    }
-
     var body: some View {
-        ZStack {
-            RoundedRectangle(cornerRadius: 12)
-                .fill(LinearGradient(colors: [tint, tint.opacity(0.65)], startPoint: .topLeading, endPoint: .bottomTrailing))
-
-            if let url = asset.imageURL {
-                AsyncImage(url: url) { image in
-                    image.resizable().scaledToFit().padding(Size.x4.rawValue)
-                } placeholder: {
-                    initialsView
-                }
-            } else {
-                initialsView
-            }
-        }
-        .frame(width: 48, height: 48)
-    }
-
-    private var initialsView: some View {
-        Text(initials)
-            .font(.caption)
-            .fontWeight(.heavy)
+        Text("\(position)")
+            .font(.headline)
+            .monospacedDigit()
             .foregroundStyle(.white)
-            .minimumScaleFactor(0.6)
-            .lineLimit(1)
-            .padding(Size.x4.rawValue)
+            .frame(width: 40, height: 40)
+            .background(tint, in: RoundedRectangle(cornerRadius: 12))
     }
 }
 
@@ -78,13 +56,9 @@ struct InvestmentTrendChip: View {
 
     var body: some View {
         Text(trend.title)
-            .font(.caption2)
+            .font(.caption)
             .fontWeight(.semibold)
             .foregroundStyle(trend.tint)
-            .padding(.horizontal, Size.x8.rawValue)
-            .padding(.vertical, 3)
-            .background(trend.tint.opacity(0.12), in: Capsule())
-            .overlay { Capsule().stroke(trend.tint.opacity(0.3), lineWidth: 1) }
     }
 }
 
@@ -101,18 +75,12 @@ struct InvestmentRow: View {
         HStack(spacing: Size.x12.rawValue) {
             Button(action: onOpen) {
                 HStack(spacing: Size.x12.rawValue) {
-                    InvestmentTile(asset: asset, tint: tint)
+                    InvestmentTile(position: item.position, tint: tint)
 
                     VStack(alignment: .leading, spacing: Size.x4.rawValue) {
-                        HStack(spacing: Size.x4.rawValue) {
-                            Text("#\(item.position)")
-                                .font(.caption)
-                                .fontWeight(.bold)
-                                .foregroundStyle(.secondary)
-                            Text(asset.symbol)
-                                .font(.headline)
-                                .lineLimit(1)
-                        }
+                        Text(asset.symbol)
+                            .font(.headline)
+                            .lineLimit(1)
 
                         Text(asset.name)
                             .font(.caption)
@@ -121,10 +89,9 @@ struct InvestmentRow: View {
 
                         HStack(spacing: Size.x8.rawValue) {
                             InvestmentTrendChip(trend: item.trend)
-                            Label("\(item.score)", systemImage: "star.fill")
+                            Text("Nota \(item.score)")
                                 .font(.caption)
                                 .fontWeight(.semibold)
-                                .labelStyle(.titleAndIcon)
                         }
                     }
 
@@ -134,7 +101,6 @@ struct InvestmentRow: View {
                         Text(asset.kind == .treasury ? InvestmentFormat.treasuryRate(asset) : InvestmentFormat.money(asset.price))
                             .font(.subheadline)
                             .fontWeight(.semibold)
-                            .foregroundStyle(.blue)
                             .monospacedDigit()
                             .lineLimit(1)
                             .minimumScaleFactor(0.7)
@@ -147,7 +113,7 @@ struct InvestmentRow: View {
                             Text(InvestmentFormat.signedPercent(asset.changePercent))
                                 .font(.caption)
                                 .fontWeight(.medium)
-                                .foregroundStyle((asset.changePercent ?? 0) >= 0 ? .green : .red)
+                                .foregroundStyle((asset.changePercent ?? 0) >= 0 ? Color("IncomeColor") : .red)
                                 .monospacedDigit()
                         }
                     }
@@ -159,9 +125,10 @@ struct InvestmentRow: View {
 
             Button(action: onSave) {
                 Image(systemName: isSaved ? "bookmark.fill" : "bookmark")
-                    .font(.subheadline)
-                    .frame(width: 36, height: 36)
-                    .overlay { Circle().stroke(Color(.separator), lineWidth: 1) }
+                    .font(.body)
+                    .foregroundStyle(isSaved ? Color.accentColor : .secondary)
+                    .frame(width: 44, height: 44)
+                    .contentShape(.rect)
             }
             .buttonStyle(.plain)
             .accessibilityLabel("Salvar")
@@ -178,8 +145,8 @@ struct InvestmentLockedRow: View {
     var body: some View {
         HStack(spacing: Size.x12.rawValue) {
             RoundedRectangle(cornerRadius: 12)
-                .fill(LinearGradient(colors: [tint, tint.opacity(0.65)], startPoint: .topLeading, endPoint: .bottomTrailing))
-                .frame(width: 48, height: 48)
+                .fill(tint)
+                .frame(width: 40, height: 40)
 
             VStack(alignment: .leading, spacing: Size.x8.rawValue) {
                 RoundedRectangle(cornerRadius: 4).fill(.primary.opacity(0.35)).frame(width: 96, height: 12)
@@ -190,7 +157,7 @@ struct InvestmentLockedRow: View {
             Spacer()
 
             VStack(alignment: .trailing, spacing: Size.x8.rawValue) {
-                RoundedRectangle(cornerRadius: 4).fill(.blue.opacity(0.4)).frame(width: 64, height: 12)
+                RoundedRectangle(cornerRadius: 4).fill(Color.accentColor.opacity(0.4)).frame(width: 64, height: 12)
                 RoundedRectangle(cornerRadius: 4).fill(.secondary.opacity(0.3)).frame(width: 44, height: 10)
             }
         }
@@ -233,7 +200,7 @@ struct InvestmentUnlockBanner: View {
                     .fontWeight(.bold)
                 Text("Veja a lista completa, com filtros e fundamentos")
                     .font(.caption)
-                    .foregroundStyle(.blue)
+                    .foregroundStyle(.secondary)
             }
 
             Spacer(minLength: .zero)
@@ -248,7 +215,6 @@ struct InvestmentUnlockBanner: View {
             .accessibilityIdentifier("investUnlock")
         }
         .padding(Size.x12.rawValue)
-        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 20))
-        .shadow(color: .black.opacity(0.15), radius: 12, y: 4)
+        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 16))
     }
 }

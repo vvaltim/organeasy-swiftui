@@ -74,6 +74,7 @@ struct RemoveAdsView: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button {
+                        AppAnalytics.click("close", "paywall_remove_ads")
                         dismiss()
                     } label: {
                         Image(systemName: Icon.xmark.rawValue)
@@ -156,6 +157,7 @@ struct RemoveAdsView: View {
     }
 
     private func purchase() {
+        AppAnalytics.click("subscribe", "paywall_remove_ads")
         guard let product else { return }
         isWorking = true
         message = nil
@@ -176,6 +178,7 @@ struct RemoveAdsView: View {
     }
 
     private func restore() {
+        AppAnalytics.click("restore", "paywall_remove_ads")
         isWorking = true
         message = nil
         Task {

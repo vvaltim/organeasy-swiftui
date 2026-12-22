@@ -29,6 +29,7 @@ struct InvestmentFiltersView: View {
 
                 if filters.isActive {
                     Button("Limpar filtros", role: .destructive) {
+                        AppAnalytics.click("clear", "invest_filters")
                         filters = InvestmentFilters()
                     }
                 }
@@ -38,7 +39,10 @@ struct InvestmentFiltersView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Aplicar") { dismiss() }
+                    Button("Aplicar") {
+                        AppAnalytics.click("apply", "invest_filters")
+                        dismiss()
+                    }
                 }
             }
             .onChange(of: filters) { _, value in

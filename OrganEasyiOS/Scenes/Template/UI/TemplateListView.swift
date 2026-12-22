@@ -48,6 +48,7 @@ struct TemplateListView: View {
                 TemplateRowView(
                     template: template,
                     onToggleEnabled: {
+                        AppAnalytics.click("recurrence_toggle", "recurrences")
                         store.sent(.toggle(template))
                     }
                 )

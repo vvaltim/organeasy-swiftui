@@ -54,6 +54,7 @@ struct MonthlyEntryFormView: View {
                     deleteSection
                         .confirmationDialog("Tem certeza que deseja excluir esta entrada?", isPresented: $isShowingDeleteConfirmation, titleVisibility: .visible) {
                             Button("Excluir", role: .destructive) {
+                                AppAnalytics.click("delete_confirm", "entry_form")
                                 deleteEntry(with: entry)
                             }
                             Button("Cancelar", role: .cancel) {}
@@ -65,6 +66,7 @@ struct MonthlyEntryFormView: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button {
+                        AppAnalytics.click("close", "entry_form")
                         dismiss()
                     } label: {
                         Image(systemName: Icon.xmark.rawValue)
@@ -72,6 +74,7 @@ struct MonthlyEntryFormView: View {
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button {
+                        AppAnalytics.click("save", "entry_form")
                         saveEntry()
                     } label: {
                         Image(systemName: Icon.checkmark.rawValue)
@@ -137,6 +140,7 @@ struct MonthlyEntryFormView: View {
     var paymentDateSection: some View {
         Section {
             Toggle("Adicionar data de pagamento", isOn: $showPaymentDate.animation())
+                .onChange(of: showPaymentDate) { AppAnalytics.click("payment_date_toggle", "entry_form") }
             if showPaymentDate {
                 DatePicker("Pagamento", selection: Binding(
                     get: { paymentDate ?? .now },
@@ -151,6 +155,7 @@ struct MonthlyEntryFormView: View {
     var recurrenceSection: some View {
         Section {
             Toggle("Recorrente", isOn: $isRecurrent.animation())
+                .onChange(of: isRecurrent) { AppAnalytics.click("recurring_toggle", "entry_form") }
         }
     }
     
@@ -159,6 +164,7 @@ struct MonthlyEntryFormView: View {
     var deleteSection: some View {
         Section {
             Button(role: .destructive) {
+                AppAnalytics.click("delete", "entry_form")
                 isShowingDeleteConfirmation = true
             } label: {
                 HStack {

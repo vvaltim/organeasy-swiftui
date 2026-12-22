@@ -373,6 +373,7 @@ final class FullScreenDelegate: NSObject, FullScreenContentDelegate {
     nonisolated func ad(_ ad: any FullScreenPresentingAd, didFailToPresentFullScreenContentWithError error: any Error) {
         Task { @MainActor in
             AppAnalytics.log("ad_fail", ["format": self.format, "error": AppAnalytics.error(error)])
+            ErrorTracking.capture(error, step: "ads")
             self.coordinator.fullScreenFinished(self)
         }
     }

@@ -50,6 +50,7 @@ struct SummaryView: View {
                             importButton
                             ExportEntriesButton()
                             Button {
+                                AppAnalytics.click("reminder_toggle", "assistant")
                                 Task { await engagement.setReminders(!engagement.remindersEnabled) }
                             } label: {
                                 Label(
@@ -59,12 +60,14 @@ struct SummaryView: View {
                             }
                             Divider()
                             Button {
+                                AppAnalytics.click("send_suggestion", "assistant")
                                 isShowingSuggestion = true
                             } label: {
                                 Label("Enviar sugestão", systemImage: "text.bubble")
                             }
                             .accessibilityIdentifier("sendSuggestion")
                             Button {
+                                AppAnalytics.click("rate_app", "assistant")
                                 SuggestionService.rateApp()
                             } label: {
                                 Label("Avaliar o app", systemImage: "star")
@@ -80,6 +83,7 @@ struct SummaryView: View {
                 if !store.isAdsRemoved && !ads.adsUnavailableHere && !ShowcaseMode.isEnabled {
                     ToolbarItem(placement: .topBarTrailing) {
                         Button("Remover anúncios") {
+                            AppAnalytics.click("remove_ads", "assistant")
                             isShowingRemoveAds = true
                         }
                         .font(.subheadline)
@@ -129,6 +133,7 @@ struct SummaryView: View {
 
     private var importButton: some View {
         Button {
+            AppAnalytics.click("import_statement", "assistant")
             isShowingFilePicker = true
         } label: {
             Label("Importar extrato", systemImage: SummaryIcon.importFile.rawValue)
@@ -143,6 +148,7 @@ struct SummaryView: View {
             if isPromotionVisible, let promotionEnd {
                 Section {
                     SummaryPromotionBanner(endDate: promotionEnd) {
+                        AppAnalytics.click("promo_banner", "assistant")
                         isShowingRemoveAds = true
                     }
                 }
@@ -175,6 +181,7 @@ struct SummaryView: View {
                 Section("Próximos vencimentos") {
                     ForEach(snapshot.upcoming.prefix(SummarySnapshot.Constants.upcomingVisibleLimit)) { entry in
                         SummaryUpcomingRowView(entry: entry) {
+                            AppAnalytics.click("upcoming_mark_paid", "assistant")
                             markAsPaid(entry)
                         }
                     }

@@ -46,10 +46,9 @@ struct MonthlyEntryRowView: View {
                 Text((isIncome ? 1 : -1) * entry.amount, format: .currency(code: currencyCode).sign(strategy: .always()))
                     .font(.body.weight(.semibold))
                     .monospacedDigit()
-                    .foregroundStyle(isIncome ? Color.green : Color.primary)
-                    .strikethrough(isPaid && !isIncome, color: .secondary)
+                    .foregroundStyle(isIncome ? Color("IncomeColor") : Color.primary)
             }
-            .opacity(isPaid ? 0.55 : 1)
+            .opacity(isPaid ? 0.65 : 1)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

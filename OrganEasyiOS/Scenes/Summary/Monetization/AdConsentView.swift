@@ -26,7 +26,10 @@ struct AdConsentView: View {
                 .foregroundStyle(.secondary)
                 .tint(.accentColor)
 
-            Button(action: onContinue) {
+            Button {
+                AppAnalytics.click("continue", "ad_consent")
+                onContinue()
+            } label: {
                 Text("Continuar")
                     .fontWeight(.semibold)
                     .frame(maxWidth: .infinity)

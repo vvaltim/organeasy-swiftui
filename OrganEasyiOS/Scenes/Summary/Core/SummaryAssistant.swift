@@ -164,12 +164,22 @@ nonisolated struct EntryLookupTool: Tool {
         let rawName = arguments.name?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         let name = SummaryChatContext.isGenericName(rawName) ? "" : rawName
 
+        // A bill belongs to its reference month even when it is due in the next one, as in the Home totals.
+        var reference: String?
+        if let year = arguments.year, let month = arguments.month {
+            reference = calendar.date(from: DateComponents(year: year, month: month))?.getReferenceMonth()
+        }
+
         return entries.filter { entry in
             let date = calendar.dateComponents([.year, .month], from: entry.dueDate)
 
             if !name.isEmpty && !entry.name.localizedStandardContains(name) { return false }
-            if let year = arguments.year, date.year != year { return false }
-            if let month = arguments.month, date.month != month { return false }
+            if let reference {
+                if entry.referenceMonth != reference { return false }
+            } else {
+                if let year = arguments.year, date.year != year { return false }
+                if let month = arguments.month, date.month != month { return false }
+            }
 
             switch arguments.type {
             case .despesa where entry.type != .expense: return false

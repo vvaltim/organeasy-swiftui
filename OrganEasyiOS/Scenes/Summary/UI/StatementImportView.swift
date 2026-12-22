@@ -39,6 +39,7 @@ struct StatementImportView: View {
 
                 Section {
                     Toggle("Inverter entradas e saídas", isOn: $isInverted)
+                        .onChange(of: isInverted) { AppAnalytics.click("invert_toggle", "statement_import") }
                 } footer: {
                     Text("Use se os gastos aparecerem como entradas. Tudo entra como pago, na data do extrato.")
                 }
@@ -64,11 +65,13 @@ struct StatementImportView: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancelar") {
+                        AppAnalytics.click("cancel", "statement_import")
                         dismiss()
                     }
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Importar") {
+                        AppAnalytics.click("import", "statement_import")
                         save(plan)
                     }
                     .disabled(plan.newTransactions.isEmpty)
@@ -91,7 +94,7 @@ struct StatementImportView: View {
             }
             Spacer()
             Text(item.amount.getLocalCurrency())
-                .foregroundStyle(item.type == .income ? .green : .primary)
+                .foregroundStyle(item.type == .income ? Color("IncomeColor") : .primary)
         }
     }
 
@@ -100,6 +103,7 @@ struct StatementImportView: View {
             try plan.apply(to: modelContext)
             dismiss()
         } catch {
+            ErrorTracking.capture(error, step: "statement_import")
             modelContext.rollback()
             failedToSave = true
         }

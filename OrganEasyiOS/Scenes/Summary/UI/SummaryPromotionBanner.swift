@@ -30,11 +30,7 @@ struct SummaryPromotionBanner: View {
         }
         .buttonStyle(.plain)
         .listRowBackground(
-            LinearGradient(
-                colors: [Color(red: 0.05, green: 0.55, blue: 0.45), Color(red: 0.05, green: 0.38, blue: 0.62)],
-                startPoint: .leading,
-                endPoint: .trailing
-            )
+            Color(red: 0.03, green: 0.42, blue: 0.37)
         )
         .accessibilityIdentifier("promotionBanner")
     }

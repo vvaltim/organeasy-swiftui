@@ -33,9 +33,14 @@ struct InvestmentDetailView: View {
             .navigationTitle(asset.symbol)
             .analyticsScreen("invest_asset_detail", class: "InvestmentDetailView")
             .navigationBarTitleDisplayMode(.inline)
+            // Sem balanço há pouco conteúdo: abre em meia altura.
+            .presentationDetents(asset.kind == .stock && fundamentals != nil ? [.large] : [.medium, .large])
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Fechar") { dismiss() }
+                    Button("Fechar") {
+                        AppAnalytics.click("close", "invest_asset_detail")
+                        dismiss()
+                    }
                 }
             }
         }
@@ -43,7 +48,6 @@ struct InvestmentDetailView: View {
 
     private var header: some View {
         HStack(spacing: Size.x12.rawValue) {
-            InvestmentTile(asset: asset, tint: .blue)
             VStack(alignment: .leading, spacing: 2) {
                 Text(asset.name)
                     .font(.headline)
@@ -51,6 +55,13 @@ struct InvestmentDetailView: View {
                     .font(.title2)
                     .fontWeight(.bold)
                     .monospacedDigit()
+                if asset.kind != .treasury, let change = asset.changePercent {
+                    Text("\(InvestmentFormat.signedPercent(change)) hoje")
+                        .font(.subheadline)
+                        .fontWeight(.semibold)
+                        .foregroundStyle(change >= 0 ? Color("IncomeColor") : .red)
+                        .monospacedDigit()
+                }
             }
             Spacer()
             InvestmentTrendChip(trend: item.trend)
@@ -63,7 +74,7 @@ struct InvestmentDetailView: View {
                 Circle().stroke(Color(.tertiarySystemFill), lineWidth: 8)
                 Circle()
                     .trim(from: .zero, to: Double(item.score) / 100)
-                    .stroke(.blue, style: StrokeStyle(lineWidth: 8, lineCap: .round))
+                    .stroke(Color.accentColor, style: StrokeStyle(lineWidth: 8, lineCap: .round))
                     .rotationEffect(.degrees(-90))
                 Text("\(item.score)")
                     .font(.title3)
@@ -87,8 +98,7 @@ struct InvestmentDetailView: View {
     private var marketSection: some View {
         grid("Mercado", [
             Metric("Valor de mercado", InvestmentFormat.compactMoney(asset.marketCap)),
-            Metric("Volume", InvestmentFormat.compact(asset.volume)),
-            Metric("Variação", InvestmentFormat.signedPercent(asset.changePercent))
+            Metric("Volume", InvestmentFormat.compact(asset.volume))
         ])
     }
 
@@ -160,7 +170,7 @@ struct InvestmentDetailView: View {
                 .font(.headline)
 
             LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: Size.x8.rawValue) {
-                ForEach(metrics) { metric in
+                ForEach(metrics.filter { $0.value != "–" }) { metric in
                     VStack(alignment: .leading, spacing: 2) {
                         Text(metric.title)
                             .font(.caption)

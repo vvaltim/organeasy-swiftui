@@ -29,6 +29,11 @@ enum AppAnalytics {
         ])
     }
 
+    /// Every button, tab, icon and card: `ui_click` (`button_id`, `screen_name`). List in `analytics/TAGBOOK.md`.
+    static func click(_ buttonID: String, _ screen: String) {
+        log("ui_click", ["button_id": buttonID, "screen_name": screen])
+    }
+
     static func setUserProperty(_ value: String?, _ name: String) {
         guard !ShowcaseMode.isEnabled, FirebaseApp.app() != nil else { return }
         Analytics.setUserProperty(value, forName: name)

@@ -26,7 +26,10 @@ struct SuggestionSheetView: View {
             .toolbar {
                 if !didSend {
                     ToolbarItem(placement: .cancellationAction) {
-                        Button("Cancelar") { dismiss() }
+                        Button("Cancelar") {
+                            AppAnalytics.click("cancel", "suggestion")
+                            dismiss()
+                        }
                     }
                     ToolbarItem(placement: .confirmationAction) {
                         Button("Enviar", action: send)

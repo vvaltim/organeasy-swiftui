@@ -36,6 +36,7 @@ enum InvestmentFirebase {
             try await Firestore.firestore().collection("users").document(user.uid).setData(document, merge: true)
         } catch {
             print("Failed to save investor profile: \(error)")
+            ErrorTracking.capture(error, step: "login")
         }
     }
 

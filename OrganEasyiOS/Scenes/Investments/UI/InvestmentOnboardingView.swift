@@ -18,7 +18,7 @@ struct InvestmentOnboardingView: View {
         VStack(spacing: Size.x16.rawValue) {
             if step != .intro {
                 ProgressView(value: Double(step.rawValue), total: Double(Step.allCases.count - 1))
-                    .tint(risk?.tint ?? .blue)
+                    .tint(risk?.tint ?? Color.accentColor)
                     .padding(.horizontal)
                     .animation(.easeInOut, value: step)
             }
@@ -40,26 +40,18 @@ struct InvestmentOnboardingView: View {
     }
 
     private var intro: some View {
-        VStack(spacing: Size.x24.rawValue) {
-            Spacer()
+        VStack(alignment: .leading, spacing: Size.x24.rawValue) {
+            Image(systemName: "chart.line.uptrend.xyaxis")
+                .font(.system(size: 52, weight: .semibold))
+                .foregroundStyle(Color.accentColor)
+                .padding(.top, Size.x36.rawValue)
 
-            ZStack {
-                Circle()
-                    .fill(LinearGradient(colors: [.blue, .teal], startPoint: .topLeading, endPoint: .bottomTrailing))
-                    .frame(width: 120, height: 120)
-                Image(systemName: "chart.line.uptrend.xyaxis")
-                    .font(.system(size: 52, weight: .semibold))
-                    .foregroundStyle(.white)
-            }
-
-            VStack(spacing: Size.x8.rawValue) {
+            VStack(alignment: .leading, spacing: Size.x8.rawValue) {
                 Text("Veja o que se destaca no mercado")
                     .font(.largeTitle)
                     .fontWeight(.bold)
-                    .multilineTextAlignment(.center)
                 Text("Monte seu perfil em 1 minuto e compare ações, fundos, Tesouro e cripto com dados públicos.")
                     .foregroundStyle(.secondary)
-                    .multilineTextAlignment(.center)
             }
 
             VStack(alignment: .leading, spacing: Size.x12.rawValue) {
@@ -70,9 +62,10 @@ struct InvestmentOnboardingView: View {
 
             Spacer()
 
-            primaryButton("Começar") { advance(to: .risk) }
+            primaryButton("Começar") { AppAnalytics.click("start", "invest_onboarding"); advance(to: .risk) }
                 .accessibilityIdentifier("onboardingStart")
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .padding()
     }
 
@@ -81,9 +74,10 @@ struct InvestmentOnboardingView: View {
             Text(text)
         } icon: {
             Image(systemName: icon)
-                .foregroundStyle(.blue)
+                .foregroundStyle(Color.accentColor)
+                .frame(width: 28)
         }
-        .font(.subheadline)
+        .font(.body)
     }
 
     private var riskStep: some View {
@@ -99,7 +93,7 @@ struct InvestmentOnboardingView: View {
                 .padding(.horizontal)
             }
 
-            primaryButton("Continuar") { advance(to: .sector) }
+            primaryButton("Continuar") { AppAnalytics.click("continue", "invest_onboarding"); advance(to: .sector) }
                 .disabled(risk == nil)
                 .padding(.horizontal)
                 .padding(.bottom)
@@ -111,15 +105,15 @@ struct InvestmentOnboardingView: View {
         let isSelected = risk == option
 
         return Button {
+            AppAnalytics.click("risk_\(option.rawValue)", "invest_onboarding")
             withAnimation(.spring(duration: 0.25)) { risk = option }
             InvestmentEvent.riskSelected(option).log()
         } label: {
             HStack(alignment: .top, spacing: Size.x12.rawValue) {
                 Image(systemName: option.icon)
                     .font(.title2)
-                    .foregroundStyle(isSelected ? .white : option.tint)
-                    .frame(width: 48, height: 48)
-                    .background(isSelected ? option.tint : option.tint.opacity(0.15), in: RoundedRectangle(cornerRadius: 12))
+                    .foregroundStyle(option.tint)
+                    .frame(width: 32)
 
                 VStack(alignment: .leading, spacing: Size.x4.rawValue) {
                     Text(option.title)
@@ -161,7 +155,7 @@ struct InvestmentOnboardingView: View {
                 .padding(.horizontal)
             }
 
-            primaryButton("Ver meu ranking") { finish() }
+            primaryButton("Ver meu ranking") { AppAnalytics.click("finish", "invest_onboarding"); finish() }
                 .disabled(sector == nil)
                 .padding(.horizontal)
                 .padding(.bottom)
@@ -173,6 +167,7 @@ struct InvestmentOnboardingView: View {
         let isSelected = sector == option
 
         return Button {
+            AppAnalytics.click("sector_\(option.rawValue)", "invest_onboarding")
             withAnimation(.spring(duration: 0.25)) { sector = option }
             InvestmentEvent.sectorSelected(option).log()
         } label: {

@@ -31,6 +31,7 @@ enum LegacyDataImporter {
             _ = try importStore(at: storeURL, into: context)
             defaults.set(true, forKey: completedKey)
         } catch {
+            ErrorTracking.capture(error, step: "legacy_import")
             Logger(subsystem: "OrganEasy", category: "LegacyDataImporter")
                 .error("Falha ao importar dados antigos: \(String(describing: error), privacy: .public)")
         }

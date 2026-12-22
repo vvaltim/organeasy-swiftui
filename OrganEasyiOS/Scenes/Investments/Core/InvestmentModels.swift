@@ -43,7 +43,7 @@ enum RiskProfile: String, CaseIterable, Identifiable, Codable, Sendable {
     var tint: Color {
         switch self {
         case .conservative: .teal
-        case .moderate: .blue
+        case .moderate: .accentColor
         case .aggressive: .orange
         }
     }
@@ -92,7 +92,7 @@ enum InvestmentSector: String, CaseIterable, Identifiable, Codable, Sendable {
 
     var tint: Color {
         switch self {
-        case .finance: .blue
+        case .finance: .accentColor
         case .technology: .indigo
         case .energy: .yellow
         case .consumer: .pink
@@ -184,7 +184,7 @@ enum AssetTrend: Sendable, Equatable {
     var tint: Color {
         switch self {
         case .breakout: .blue
-        case .rising: .green
+        case .rising: Color("IncomeColor")
         case .steady: .secondary
         case .falling: .red
         }

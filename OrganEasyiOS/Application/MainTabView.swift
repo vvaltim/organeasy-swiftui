@@ -2,7 +2,7 @@ import SwiftData
 import SwiftUI
 
 struct MainTabView: View {
-    private enum AppTab: Hashable {
+    private enum AppTab: String, Hashable {
         case home
         case assistant
         case investments
@@ -65,6 +65,9 @@ struct MainTabView: View {
                 if phase == .active { WidgetSync.update(with: entries) }
                 Task { await AdsCoordinator.shared.scenePhaseChanged(active: phase == .active) }
             }
+            .onChange(of: selectedTab) { _, tab in
+                AppAnalytics.click("tab_\(tab.rawValue)", tab.rawValue)
+            }
             .onOpenURL { url in
                 guard url.scheme == "organeasy" else { return }
                 selectedTab = .home
@@ -85,11 +88,17 @@ struct MainTabView: View {
                 AdConsentView { ads.consentContinue() }
             }
             .alert("Ajude a melhorar o app!", isPresented: $isShowingFeedbackPrompt) {
-                Button("Enviar sugestão") { isPresentingSuggestion = true }
-                if !FeedbackPrompt.jaAvaliou {
-                    Button("Avaliar o app") { SuggestionService.rateApp() }
+                Button("Enviar sugestão") {
+                    AppAnalytics.click("prompt_suggest", "home")
+                    isPresentingSuggestion = true
                 }
-                Button("Agora não", role: .cancel) {}
+                if !FeedbackPrompt.jaAvaliou {
+                    Button("Avaliar o app") {
+                        AppAnalytics.click("prompt_rate", "home")
+                        SuggestionService.rateApp()
+                    }
+                }
+                Button("Agora não", role: .cancel) { AppAnalytics.click("prompt_later", "home") }
             } message: {
                 Text("Tem alguma sugestão para deixar o OrganEasy melhor?")
             }

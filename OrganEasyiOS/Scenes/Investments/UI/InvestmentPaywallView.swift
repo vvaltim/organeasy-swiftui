@@ -55,7 +55,10 @@ struct InvestmentPaywallView: View {
             .background(Color(.systemGroupedBackground))
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Fechar") { dismiss() }
+                    Button("Fechar") {
+                        AppAnalytics.click("close", "paywall_premium")
+                        dismiss()
+                    }
                 }
             }
             .alert(message ?? "", isPresented: Binding(get: { message != nil }, set: { if !$0 { message = nil } })) {
@@ -82,17 +85,14 @@ struct InvestmentPaywallView: View {
     }
 
     private var header: some View {
-        VStack(spacing: Size.x8.rawValue) {
-            Image(systemName: "crown.fill")
-                .font(.largeTitle)
-                .foregroundStyle(.yellow)
+        VStack(alignment: .leading, spacing: Size.x8.rawValue) {
             Text("OrganEasy Premium")
-                .font(.title)
+                .font(.largeTitle)
                 .fontWeight(.bold)
             Text("Compare o mercado inteiro, não só os 3 primeiros.")
                 .foregroundStyle(.secondary)
-                .multilineTextAlignment(.center)
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private var benefits: some View {
@@ -114,7 +114,7 @@ struct InvestmentPaywallView: View {
                 .font(.subheadline)
         } icon: {
             Image(systemName: icon)
-                .foregroundStyle(.blue)
+                .foregroundStyle(Color.accentColor)
         }
     }
 
@@ -136,6 +136,7 @@ struct InvestmentPaywallView: View {
             let isSelected = selectedID == id
 
             Button {
+                AppAnalytics.click("plan", "paywall_premium")
                 selectedID = id
             } label: {
                 HStack {
@@ -145,12 +146,9 @@ struct InvestmentPaywallView: View {
                                 .font(.headline)
                             if isHighlighted {
                                 Text("Melhor valor")
-                                    .font(.caption2)
-                                    .fontWeight(.bold)
-                                    .foregroundStyle(.white)
-                                    .padding(.horizontal, Size.x8.rawValue)
-                                    .padding(.vertical, 2)
-                                    .background(.green, in: Capsule())
+                                    .font(.caption)
+                                    .fontWeight(.semibold)
+                                    .foregroundStyle(.green)
                             }
                         }
                         Text(price)
@@ -159,12 +157,12 @@ struct InvestmentPaywallView: View {
                     }
                     Spacer()
                     Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
-                        .foregroundStyle(isSelected ? .blue : .secondary)
+                        .foregroundStyle(isSelected ? Color.accentColor : .secondary)
                 }
                 .padding()
                 .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 14))
                 .overlay {
-                    RoundedRectangle(cornerRadius: 14).stroke(isSelected ? .blue : .clear, lineWidth: 2)
+                    RoundedRectangle(cornerRadius: 14).stroke(isSelected ? Color.accentColor : .clear, lineWidth: 2)
                 }
             }
             .buttonStyle(.plain)
@@ -209,6 +207,7 @@ struct InvestmentPaywallView: View {
     }
 
     private func subscribe() {
+        AppAnalytics.click("subscribe", "paywall_premium")
         guard let selected else { return }
         isWorking = true
         InvestmentEvent.purchaseStarted(selected.id).log()
@@ -228,6 +227,7 @@ struct InvestmentPaywallView: View {
     }
 
     private func restore() {
+        AppAnalytics.click("restore", "paywall_premium")
         isWorking = true
         Task {
             defer { isWorking = false }

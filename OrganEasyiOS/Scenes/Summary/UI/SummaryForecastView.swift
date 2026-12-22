@@ -10,7 +10,7 @@ struct SummaryForecastView: View {
     }
 
     private var balanceColor: Color {
-        if forecast.projectedBalance > .zero { return .green }
+        if forecast.projectedBalance > .zero { return Color("IncomeColor") }
         if forecast.projectedBalance < .zero { return .red }
         return .secondary
     }

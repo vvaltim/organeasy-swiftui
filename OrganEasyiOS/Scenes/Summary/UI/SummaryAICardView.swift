@@ -48,6 +48,7 @@ struct SummaryAICardView: View {
         VStack(alignment: .leading, spacing: Size.x8.rawValue) {
             HStack(spacing: Size.x8.rawValue) {
                 Button {
+                    AppAnalytics.click("analyze_month", "assistant")
                     access.perform(hasAccess: hasAccess) { analyze() }
                 } label: {
                     Text("Analisar meu mês")
@@ -58,6 +59,7 @@ struct SummaryAICardView: View {
                 .accessibilityIdentifier("analyzeMonth")
 
                 Button {
+                    AppAnalytics.click("open_chat", "assistant")
                     access.perform(hasAccess: hasAccess) { isChatOpen = true }
                 } label: {
                     Text("Conversar")
@@ -80,10 +82,15 @@ struct SummaryAICardView: View {
                 .fontWeight(.semibold)
 
             ForEach(insights.tips, id: \.self) { tip in
+                Divider()
                 Text(tip)
                     .font(.subheadline)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(Size.x12.rawValue)
+        .background(Color(.systemGroupedBackground), in: .rect(cornerRadius: 12, style: .continuous))
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("insights")
     }
@@ -106,7 +113,7 @@ struct SummaryAICardView: View {
             do {
                 let generated = try await SummaryAssistant.insights(for: prompt)
                 insights = SummaryCardPrompt.isFreeOfNumbers(generated)
-                    ? MonthInsights(headline: fallback.headline, tips: generated.tips)
+                    ? MonthInsights(headline: fallback.headline, tips: Array(fallback.tips.prefix(2)) + Array(generated.tips.prefix(1)))
                     : fallback
             } catch {
                 insights = fallback
@@ -142,10 +149,11 @@ enum SummaryCardPrompt {
             ? String(localized: "Seu mês está no azul.")
             : String(localized: "As saídas previstas estão acima das entradas neste mês.")
 
-        var tips = [String(localized: "Ainda falta pagar \(forecast.pendingExpense.getLocalCurrency()) neste mês.")]
+        // Só o que a tela ainda não diz: próxima conta e mudança em relação ao mês anterior.
+        var tips: [String] = []
 
-        if let top = snapshot.topExpenses.first {
-            tips.append(String(localized: "\(top.name) é o maior gasto do mês, com \(top.amount.getLocalCurrency())."))
+        if let next = snapshot.upcoming.first {
+            tips.append(String(localized: "Próxima a vencer: \(next.name), \(next.amount.getLocalCurrency())."))
         }
 
         if let comparison = snapshot.comparison, comparison.difference != .zero {
@@ -153,6 +161,10 @@ enum SummaryCardPrompt {
             tips.append(comparison.difference > .zero
                 ? String(localized: "As saídas subiram \(amount) em relação ao mês anterior.")
                 : String(localized: "As saídas caíram \(amount) em relação ao mês anterior."))
+        }
+
+        if tips.count < 2, let top = snapshot.topExpenses.first {
+            tips.append(String(localized: "\(top.name) é o maior gasto do mês, com \(top.amount.getLocalCurrency())."))
         }
 
         return MonthInsights(headline: headline, tips: tips)

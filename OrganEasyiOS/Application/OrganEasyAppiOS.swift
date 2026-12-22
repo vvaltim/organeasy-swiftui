@@ -9,6 +9,7 @@ struct OrganEasyAppiOS: App {
     @Environment(\.scenePhase) private var scenePhase
 
     init() {
+        ErrorTracking.start()
         ClarityMedicao.iniciar()
     }
 

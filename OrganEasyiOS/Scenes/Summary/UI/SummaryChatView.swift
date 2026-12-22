@@ -98,7 +98,7 @@ struct SummaryChatView: View {
 
     private enum Constants {
         static let bubbleSpacer: CGFloat = 48
-        static let sendButtonSize: CGFloat = 36
+        static let sendButtonSize: CGFloat = 32
     }
 
     init(entries: [SummaryEntry]) {
@@ -165,6 +165,7 @@ struct SummaryChatView: View {
                 HStack(spacing: Size.x8.rawValue) {
                     ForEach(suggestions, id: \.self) { suggestion in
                         Button(suggestion) {
+                            AppAnalytics.click("chat_shortcut", "assistant_chat")
                             model.send(suggestion)
                         }
                         .buttonStyle(.bordered)
@@ -179,7 +180,9 @@ struct SummaryChatView: View {
             HStack(spacing: Size.x8.rawValue) {
                 TextField("Pergunte sobre suas contas", text: $text, axis: .vertical)
                     .lineLimit(1...4)
-                    .textFieldStyle(.roundedBorder)
+                    .padding(.horizontal, Size.x16.rawValue)
+                    .padding(.vertical, Size.x12.rawValue)
+                    .background(Color(.secondarySystemGroupedBackground), in: .rect(cornerRadius: 22, style: .continuous))
                     .focused($isFocused)
                     .accessibilityIdentifier("chatField")
 
@@ -201,6 +204,7 @@ struct SummaryChatView: View {
     }
 
     private func submit() {
+        AppAnalytics.click("chat_send", "assistant_chat")
         model.send(text)
         text = ""
     }

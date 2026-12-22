@@ -31,7 +31,7 @@ final class InvestmentListModel: ObservableObject {
 struct InvestmentListView: View {
     private enum Constants {
         static let freeLimit = 3
-        static let lockedPreview = 5
+        static let lockedPreview = 3
     }
 
     let risk: RiskProfile
@@ -60,6 +60,10 @@ struct InvestmentListView: View {
         store.isPremium ? items : Array(items.prefix(Constants.freeLimit))
     }
 
+    private var lockedPositions: [Int] {
+        (0..<min(lockedCount, Constants.lockedPreview)).map { Constants.freeLimit + $0 + 1 }
+    }
+
     private var lockedCount: Int {
         store.isPremium ? 0 : max(0, items.count - Constants.freeLimit)
     }
@@ -71,12 +75,14 @@ struct InvestmentListView: View {
                     heroCard
                     indicatorsRow
                     sectorSelector
-                    filterBar
+                    // Sem assinatura, os filtros ficam só no botão do topo.
+                    if store.isPremium { filterBar }
 
                     switch model.state {
                     case .loading:
-                        ForEach(0..<Constants.freeLimit, id: \.self) { _ in
+                        ForEach(0..<Constants.freeLimit, id: \.self) { index in
                             InvestmentPlaceholderRow()
+                                .id("loading-\(index)")
                         }
                     case .failed:
                         failureView
@@ -87,21 +93,12 @@ struct InvestmentListView: View {
                     disclaimer
                 }
                 .padding(.horizontal)
-                .padding(.bottom, lockedCount > .zero ? 120 : Size.x16.rawValue)
+                .padding(.bottom, Size.x16.rawValue)
             }
             .background(Color(.systemGroupedBackground))
             .navigationTitle("Investimentos")
             .analyticsScreen("investments", class: "InvestmentListView")
             .toolbar { toolbar }
-            .overlay(alignment: .bottom) {
-                if lockedCount > .zero, model.state == .loaded {
-                    InvestmentUnlockBanner(lockedCount: lockedCount) {
-                        openPaywall(.banner)
-                    }
-                    .padding(.horizontal)
-                    .padding(.bottom, Size.x8.rawValue)
-                }
-            }
             .refreshable { await model.load(risk: risk, sector: sector) }
             .safeAreaInset(edge: .bottom) {
                 if isBannerVisible {
@@ -116,6 +113,7 @@ struct InvestmentListView: View {
         .task { await ads.prepare() }
         .sheet(item: $selected) { item in
             InvestmentDetailView(item: item, isPremium: store.isPremium) {
+                AppAnalytics.click("unlock_fundamentals", "invest_asset_detail")
                 selected = nil
                 openPaywall(.fundamentals)
             }
@@ -127,7 +125,10 @@ struct InvestmentListView: View {
             InvestmentFiltersView(filters: $filters)
         }
         .confirmationDialog("Refazer seu perfil?", isPresented: $isConfirmingReset, titleVisibility: .visible) {
-            Button("Refazer perfil") { profile.reset() }
+            Button("Refazer perfil") {
+                AppAnalytics.click("redo_profile_confirm", "investments")
+                profile.reset()
+            }
             Button("Cancelar", role: .cancel) {}
         }
     }
@@ -136,6 +137,7 @@ struct InvestmentListView: View {
     private var toolbar: some ToolbarContent {
         ToolbarItemGroup(placement: .topBarTrailing) {
             Button {
+                AppAnalytics.click("filters", "investments")
                 store.isPremium ? (isShowingFilters = true) : openPaywall(.filters)
             } label: {
                 Label("Filtros", systemImage: filters.isActive ? "line.3.horizontal.decrease.circle.fill" : "line.3.horizontal.decrease.circle")
@@ -143,6 +145,7 @@ struct InvestmentListView: View {
             .accessibilityIdentifier("investFilters")
 
             Button {
+                AppAnalytics.click("redo_profile", "investments")
                 isConfirmingReset = true
             } label: {
                 Label("Refazer perfil", systemImage: "person.crop.circle")
@@ -165,38 +168,36 @@ struct InvestmentListView: View {
                     .foregroundStyle(.white.opacity(0.9))
             }
             Spacer()
-            Image(systemName: risk.icon)
-                .font(.largeTitle)
-                .foregroundStyle(.white.opacity(0.9))
         }
         .padding()
         .background(
-            LinearGradient(colors: [risk.tint, .blue], startPoint: .topLeading, endPoint: .bottomTrailing),
-            in: RoundedRectangle(cornerRadius: 20)
+            risk.tint,
+            in: RoundedRectangle(cornerRadius: 16)
         )
     }
 
     private var indicatorsRow: some View {
         HStack(spacing: Size.x8.rawValue) {
-            indicator("Selic", model.indicators.selic)
-            indicator("CDI", model.indicators.cdi)
-            indicator("IPCA 12m", model.indicators.inflation)
+            if let selic = model.indicators.selic { indicator("Selic", selic) }
+            if let cdi = model.indicators.cdi { indicator("CDI", cdi) }
+            if let inflation = model.indicators.inflation { indicator("IPCA 12m", inflation) }
         }
+        .padding(.vertical, Size.x4.rawValue)
+        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 16))
     }
 
-    private func indicator(_ title: LocalizedStringKey, _ value: Double?) -> some View {
+    private func indicator(_ title: LocalizedStringKey, _ value: Double) -> some View {
         VStack(spacing: 2) {
             Text(title)
                 .font(.caption2)
                 .foregroundStyle(.secondary)
-            Text(value.map(InvestmentFormat.percent) ?? "–")
+            Text(InvestmentFormat.percent(value))
                 .font(.subheadline)
                 .fontWeight(.semibold)
                 .monospacedDigit()
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, Size.x8.rawValue)
-        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 12))
     }
 
     private var sectorSelector: some View {
@@ -204,6 +205,7 @@ struct InvestmentListView: View {
             HStack(spacing: Size.x8.rawValue) {
                 ForEach(InvestmentSector.allCases) { option in
                     Button {
+                        AppAnalytics.click("sector_\(option.rawValue)", "investments")
                         guard option != sector else { return }
                         if store.isPremium {
                             profile.changeSector(option)
@@ -247,7 +249,10 @@ struct InvestmentListView: View {
                     }
                     .accessibilityIdentifier("sortMenu")
                 } else {
-                    Button { openPaywall(.filters) } label: {
+                    Button {
+                        AppAnalytics.click("sort", "investments")
+                        openPaywall(.filters)
+                    } label: {
                         filterChip(icon: "arrow.up.arrow.down", isOn: false) {
                             Text("Ordenar por")
                         }
@@ -266,7 +271,10 @@ struct InvestmentListView: View {
                 }
 
                 if store.isPremium && filters.isActive {
-                    Button("Limpar") { filters = InvestmentFilters() }
+                    Button("Limpar") {
+                        AppAnalytics.click("clear_filters", "investments")
+                        filters = InvestmentFilters()
+                    }
                         .font(.footnote)
                 }
             }
@@ -279,6 +287,7 @@ struct InvestmentListView: View {
 
     private func toggleChip(_ title: LocalizedStringKey, icon: String, isOn: Bool, action: @escaping () -> Void) -> some View {
         Button {
+            AppAnalytics.click("filter_chip", "investments")
             store.isPremium ? withAnimation { action() } : openPaywall(.filters)
         } label: {
             filterChip(icon: icon, isOn: isOn) { Text(title) }
@@ -297,8 +306,7 @@ struct InvestmentListView: View {
         .padding(.horizontal, Size.x12.rawValue)
         .padding(.vertical, Size.x8.rawValue)
         .foregroundStyle(isOn ? .white : (store.isPremium ? .primary : .secondary))
-        .background(isOn ? Color.blue : Color(.secondarySystemGroupedBackground), in: Capsule())
-        .overlay { Capsule().stroke(Color(.separator).opacity(isOn ? 0 : 0.6), lineWidth: 1) }
+        .background(isOn ? Color.accentColor : Color(.secondarySystemGroupedBackground), in: Capsule())
     }
 
     @ViewBuilder
@@ -313,9 +321,11 @@ struct InvestmentListView: View {
                 isSaved: profile.watchlist.contains(item.asset.symbol),
                 tint: sector.tint
             ) {
+                AppAnalytics.click("asset_row", "investments")
                 InvestmentEvent.assetOpened(item.asset.symbol, item.position).log()
                 selected = item
             } onSave: {
+                AppAnalytics.click("asset_save", "investments")
                 if store.isPremium {
                     profile.toggleWatchlist(item.asset.symbol)
                 } else {
@@ -324,13 +334,23 @@ struct InvestmentListView: View {
             }
         }
 
-        ForEach(0..<min(lockedCount, Constants.lockedPreview), id: \.self) { index in
+        if lockedCount > .zero {
+            InvestmentUnlockBanner(lockedCount: lockedCount) {
+                AppAnalytics.click("unlock_banner", "investments")
+                openPaywall(.banner)
+            }
+        }
+
+        // Identidade própria: com 0, 1, 2 a lista reaproveitava os cartões de carregamento.
+        ForEach(lockedPositions, id: \.self) { position in
             Button {
+                AppAnalytics.click("locked_row", "investments")
                 openPaywall(.lockedRow)
             } label: {
-                InvestmentLockedRow(position: Constants.freeLimit + index + 1, tint: sector.tint)
+                InvestmentLockedRow(position: position, tint: sector.tint)
             }
             .buttonStyle(.plain)
+            .id("locked-\(position)")
             .accessibilityIdentifier("lockedRow")
         }
     }
@@ -342,6 +362,7 @@ struct InvestmentListView: View {
             Text("Verifique sua conexão e tente de novo.")
         } actions: {
             Button("Tentar novamente") {
+                AppAnalytics.click("retry", "investments")
                 Task { await model.load(risk: risk, sector: sector) }
             }
             .buttonStyle(.borderedProminent)

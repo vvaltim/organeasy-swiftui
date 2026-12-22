@@ -106,15 +106,18 @@ final class StoreCaptureTests: XCTestCase {
         let investments = app.buttons.matching(NSPredicate(format: "label IN %@", ["Investimentos", "Investments", "Inversiones", "Investissements", "Investimenti"])).firstMatch
         investments.tap()
         pause(1)
-        app.buttons["onboardingStart"].tap()
-        pause(1)
-        app.buttons["risk_moderate"].tap()
-        pause(1)
-        capture("8_perfil")
-        app.buttons["onboardingRiskContinue"].tap()
-        pause(1)
-        app.buttons["sector_finance"].tap()
-        app.buttons["onboardingFinish"].tap()
+        // O perfil fica salvo no aparelho: a partir da segunda execução a tela abre no ranking.
+        if app.buttons["onboardingStart"].waitForExistence(timeout: 3) {
+            app.buttons["onboardingStart"].tap()
+            pause(1)
+            app.buttons["risk_moderate"].tap()
+            pause(1)
+            capture("8_perfil")
+            app.buttons["onboardingRiskContinue"].tap()
+            pause(1)
+            app.buttons["sector_finance"].tap()
+            app.buttons["onboardingFinish"].tap()
+        }
         XCTAssertTrue(app.buttons["assetRow"].firstMatch.waitForExistence(timeout: 40), "ranking sem dados")
         pause(4)
         capture("6_invest")

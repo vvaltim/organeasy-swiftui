@@ -22,9 +22,14 @@ struct MonthlyEntryListView: View {
     @State private var selectedEntry: MonthlyEntry? = nil
     @State private var referenceOffset: Int = 0
     
-    // MARK: - App Storage
-    
-    @AppStorage(AppStorageConstants.monthlyEntryReferenceDate.rawValue) private var referenceDate: Date = Calendar.current.date(from: Calendar.current.dateComponents([.year, .month], from: Date())) ?? Date()
+    /// Mês mostrado. Vale enquanto o app está aberto: um mês antigo salvo fazia o app abrir em novembro estando em dezembro.
+    @State private var referenceDate = Self.startOfCurrentMonth
+    /// Mês do calendário na última vez em que o app ficou ativo, para virar junto com ele.
+    @State private var activeMonth = Self.startOfCurrentMonth
+
+    private static var startOfCurrentMonth: Date {
+        Calendar.current.date(from: Calendar.current.dateComponents([.year, .month], from: .now)) ?? .now
+    }
     
     // MARK:  Constnats
     
@@ -76,8 +81,10 @@ struct MonthlyEntryListView: View {
                     } label: {
                         Label("Recorrerência", systemImage: Icon.repeatCircle.rawValue)
                     }
+                    .simultaneousGesture(TapGesture().onEnded { AppAnalytics.click("recurrences", "home") })
 
                     Button {
+                        AppAnalytics.click("apply_recurrences", "home")
                         insertRecurrences()
                     } label: {
                         Label("Aplicar recorrências", systemImage: Icon.calendarBadgePlus.rawValue)
@@ -86,7 +93,8 @@ struct MonthlyEntryListView: View {
                     ExportEntriesButton()
                 }
             }
-            .safeAreaInset(edge: .bottom) {
+            .scrollEdgeEffectStyle(.hard, for: .bottom)
+            .safeAreaBar(edge: .bottom) {
                 HStack(spacing: Size.x12.rawValue) {
                     monthSelector
                         .fixedSize(horizontal: true, vertical: false)
@@ -95,6 +103,7 @@ struct MonthlyEntryListView: View {
                         .glassEffect()
 
                     Button {
+                        AppAnalytics.click("new_entry", "home")
                         openMonthlyEntry()
                     } label: {
                         Image(systemName: Icon.plus.rawValue)
@@ -122,6 +131,11 @@ struct MonthlyEntryListView: View {
         .onDisappear { commitOffsetToReferenceDate() }
         .onChange(of: scenePhase) { _, newValue in
             if newValue != .active { commitOffsetToReferenceDate() }
+            if newValue == .active, activeMonth != Self.startOfCurrentMonth {
+                activeMonth = Self.startOfCurrentMonth
+                referenceDate = activeMonth
+                referenceOffset = .zero
+            }
         }
     }
     
@@ -132,7 +146,8 @@ struct MonthlyEntryListView: View {
             Button {
                 let generator = UIImpactFeedbackGenerator(style: .light)
                 generator.impactOccurred()
-                withAnimation(.snappy) { addMonth() }
+                AppAnalytics.click("month_previous", "home")
+                withAnimation(.snappy) { subtractMonth() }
             } label: {
                 Image(systemName: Icon.chevronLeft.rawValue)
                     .font(.title3)
@@ -141,16 +156,12 @@ struct MonthlyEntryListView: View {
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .glassEffect(.clear)
             .accessibilityLabel("Previous month")
 
             VStack(spacing: Size.x2.rawValue) {
-                Text("Referência")
-                    .font(.caption2)
-                    .foregroundStyle(.secondary)
                 Text(monthFormatted)
                     .font(.headline)
-                    .monospaced()
+                    .contentTransition(.opacity)
             }
             .frame(maxWidth: .infinity)
             .allowsHitTesting(false)
@@ -158,7 +169,8 @@ struct MonthlyEntryListView: View {
             Button {
                 let generator = UIImpactFeedbackGenerator(style: .light)
                 generator.impactOccurred()
-                withAnimation(.snappy) { subtractMonth() }
+                AppAnalytics.click("month_next", "home")
+                withAnimation(.snappy) { addMonth() }
             } label: {
                 Image(systemName: Icon.chevronRight.rawValue)
                     .font(.title3)
@@ -167,7 +179,6 @@ struct MonthlyEntryListView: View {
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .glassEffect(.clear)
             .accessibilityLabel("Next month")
         }
         .padding(.vertical, Size.x4.rawValue)
@@ -200,8 +211,10 @@ struct MonthlyEntryListView: View {
             Section {
                 ForEach(group.entries, id: \.id) { entry in
                     MonthlyEntryRowView(entry: entry) {
+                        AppAnalytics.click("entry_row", "home")
                         openMonthlyEntry(with: entry)
                     } onTogglePaid: {
+                        AppAnalytics.click("entry_toggle_paid", "home")
                         togglePayment(for: entry)
                     }
                 }
@@ -250,6 +263,7 @@ struct MonthlyEntryListView: View {
                 .font(.caption)
         } actions: {
             Button {
+                AppAnalytics.click("apply_recurrences_empty", "home")
                 insertRecurrences()
             } label: {
                 Label("Aplicar recorrências", systemImage: Icon.squareAndArrowDownOnSquare.rawValue)

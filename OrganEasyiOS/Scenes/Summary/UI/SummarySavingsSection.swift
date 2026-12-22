@@ -40,6 +40,7 @@ struct SummarySavingsSection: View {
                     }
                 } else {
                     Button {
+                        AppAnalytics.click("see_savings", "assistant")
                         access.perform(hasAccess: hasAccess) { suggestions = available }
                     } label: {
                         Text("Ver sugestões")

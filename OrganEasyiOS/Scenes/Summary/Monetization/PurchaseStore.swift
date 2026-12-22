@@ -49,6 +49,7 @@ final class PurchaseStore: ObservableObject {
             products = Dictionary(uniqueKeysWithValues: loaded.map { ($0.id, $0) })
         } catch {
             print("Failed to load products: \(error)")
+            ErrorTracking.capture(error, step: "products")
             AppAnalytics.log("products_load_fail", ["error": AppAnalytics.error(error)])
             return
         }
@@ -87,6 +88,7 @@ final class PurchaseStore: ObservableObject {
             }
         } catch {
             AppAnalytics.log("purchase_fail", base.merging(["error": AppAnalytics.error(error)]) { $1 })
+            ErrorTracking.capture(error, step: "purchase")
             throw error
         }
     }
@@ -97,6 +99,7 @@ final class PurchaseStore: ObservableObject {
             try await AppStore.sync()
         } catch {
             AppAnalytics.log("restore_fail", ["error": AppAnalytics.error(error)])
+            ErrorTracking.capture(error, step: "restore")
             throw error
         }
         await refreshEntitlements()

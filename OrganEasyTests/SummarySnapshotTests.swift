@@ -87,6 +87,24 @@ final class SummarySnapshotTests: XCTestCase {
         XCTAssertFalse(EntryLookupTool.report(entries: []).isEmpty)
     }
 
+    func testToolKeepsBillsOfTheMonthDueInTheNextOne() throws {
+        let calendar = Calendar.current
+        let now = try XCTUnwrap(calendar.date(from: DateComponents(year: 2026, month: 12, day: 21)))
+        let due = try XCTUnwrap(calendar.date(from: DateComponents(year: 2027, month: 1, day: 2)))
+        let gym = SummaryEntry(
+            id: UUID(), name: "Academia", amount: 99, referenceMonth: now.getReferenceMonth(),
+            dueDate: due, type: .expense, paymentDate: nil
+        )
+        func names(_ year: Int, _ month: Int) -> [String] {
+            EntryLookupTool.filter([gym], with: .init(
+                name: nil, year: year, month: month, type: .despesa, payment: .pendente
+            )).map(\.name)
+        }
+        XCTAssertEqual(names(2026, 12), ["Academia"])
+        XCTAssertEqual(names(2027, 1), [])
+        XCTAssertEqual(SummarySnapshot(entries: [gym], now: now).forecast.pendingExpense, 99)
+    }
+
     func testGuardRejectsInventedNumbersAndCleansMarkdown() {
         let report = "Total de R$ 514,00 em 4 lançamentos. Maiores: Luz: R$ 210,00."
         XCTAssertEqual(

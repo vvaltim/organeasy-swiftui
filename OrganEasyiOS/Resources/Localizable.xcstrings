@@ -1675,34 +1675,6 @@
         }
       }
     },
-    "Contas em dia e saldo do mês": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bills on time and monthly balance"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cuentas al día y saldo del mes"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Factures à jour et solde du mois"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bollette puntuali e saldo del mese"
-          }
-        }
-      }
-    },
     "Continuar": {
       "localizations": {
         "en": {
@@ -8375,6 +8347,118 @@
           "stringUnit": {
             "state": "translated",
             "value": "Gli annunci pagano l'app. Subito dopo, il dispositivo ti chiederà se possiamo usare la tua attività per mostrarti annunci più in linea con i tuoi interessi. Scegli tu, e nell'app non cambia nulla se rifiuti."
+          }
+        }
+      }
+    },
+    "Conta o que já foi pago e o que sobra": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Based on bills paid and money left"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Según lo pagado y lo que sobra"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Selon ce qui est payé et ce qui reste"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In base a quanto pagato e a quanto resta"
+          }
+        }
+      }
+    },
+    "Próxima a vencer: %@, %@.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Next due: %1$@, %2$@."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Próximo vencimiento: %1$@, %2$@."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prochaine échéance : %1$@, %2$@."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prossima scadenza: %1$@, %2$@."
+          }
+        }
+      }
+    },
+    "Nota %lld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Score %lld"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nota %lld"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Note %lld"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voto %lld"
+          }
+        }
+      }
+    },
+    "%@ hoje": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ today"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ hoy"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ aujourd’hui"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ oggi"
           }
         }
       }

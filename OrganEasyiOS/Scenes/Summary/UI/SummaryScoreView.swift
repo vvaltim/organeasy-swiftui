@@ -18,7 +18,7 @@ struct SummaryScoreView: View {
 
     private var color: Color {
         switch score {
-        case 80...: .green
+        case 80...: Color.accentColor
         case 50..<80: .blue
         default: .orange
         }
@@ -45,7 +45,7 @@ struct SummaryScoreView: View {
                     .foregroundStyle(.secondary)
                 Text(title)
                     .font(.headline)
-                Text("Contas em dia e saldo do mês")
+                Text("Conta o que já foi pago e o que sobra")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }

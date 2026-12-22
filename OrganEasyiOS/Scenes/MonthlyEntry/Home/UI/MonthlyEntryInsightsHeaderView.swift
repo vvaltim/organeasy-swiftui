@@ -17,7 +17,7 @@ struct MonthlyEntryInsightsHeaderView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: Size.x16.rawValue) {
             balance
-            cards
+            totals
             if expense > .zero {
                 DailySpendingChart(entries: expenses, monthDate: monthDate, currencyCode: currencyCode)
                     .frame(height: 150)
@@ -29,26 +29,21 @@ struct MonthlyEntryInsightsHeaderView: View {
 
     private var balance: some View {
         VStack(alignment: .leading, spacing: Size.x4.rawValue) {
-            HStack(spacing: Size.x8.rawValue) {
-                Text("Saldo do mês")
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-                Text(monthDate.getDateFormatted(with: .MMMMyyyy))
-                    .font(.caption.weight(.medium))
-                    .padding(.horizontal, Size.x8.rawValue)
-                    .padding(.vertical, Size.x2.rawValue)
-                    .background(.quaternary, in: .capsule)
-            }
+            Text("Saldo do mês")
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
             BigAmountText(value: income - expense, currencyCode: currencyCode, size: 46, showsSign: true)
                 .foregroundStyle(income - expense < 0 ? Color.red : Color.primary)
         }
         .accessibilityElement(children: .combine)
     }
 
-    private var cards: some View {
-        HStack(spacing: Size.x12.rawValue) {
-            card(title: "Receitas", value: income, symbol: "arrow.down.left", tint: .green, footer: nil)
-            card(
+    /// One surface, two columns: the values are read as a pair.
+    private var totals: some View {
+        HStack(alignment: .top, spacing: Size.x16.rawValue) {
+            total(title: "Receitas", value: income, symbol: "arrow.down.left", tint: Color("IncomeColor"), footer: nil)
+            Divider()
+            total(
                 title: "Despesas",
                 value: expense,
                 symbol: "arrow.up.right",
@@ -56,35 +51,34 @@ struct MonthlyEntryInsightsHeaderView: View {
                 footer: expense > .zero ? "\(paidPercent)% pago" : nil
             )
         }
+        .fixedSize(horizontal: false, vertical: true)
+        .padding(Size.x16.rawValue)
+        .background(Color(.secondarySystemGroupedBackground), in: .rect(cornerRadius: 16, style: .continuous))
     }
 
-    private func card(title: LocalizedStringKey, value: Double, symbol: String, tint: Color, footer: LocalizedStringKey?) -> some View {
-        HStack(spacing: Size.x8.rawValue) {
-            Image(systemName: symbol)
-                .font(.system(size: 15, weight: .bold))
-                .foregroundStyle(tint)
-                .frame(width: 34, height: 34)
-                .background(tint.opacity(0.15), in: .rect(cornerRadius: 10, style: .continuous))
-            VStack(alignment: .leading, spacing: 1) {
+    private func total(title: LocalizedStringKey, value: Double, symbol: String, tint: Color, footer: LocalizedStringKey?) -> some View {
+        VStack(alignment: .leading, spacing: Size.x4.rawValue) {
+            HStack(spacing: Size.x4.rawValue) {
+                Image(systemName: symbol)
+                    .font(.caption.weight(.bold))
+                    .foregroundStyle(tint)
                 Text(title)
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+            }
+            Text(value, format: .currency(code: currencyCode))
+                .font(.title3.weight(.semibold))
+                .monospacedDigit()
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+            if let footer {
+                Text(footer)
                     .font(.caption)
                     .foregroundStyle(.secondary)
-                Text(value, format: .currency(code: currencyCode))
-                    .font(.subheadline.weight(.semibold))
-                    .monospacedDigit()
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.6)
-                if let footer {
-                    Text(footer)
-                        .font(.caption2)
-                        .foregroundStyle(.secondary)
-                }
             }
-            Spacer(minLength: .zero)
         }
-        .padding(Size.x12.rawValue)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color(.secondarySystemGroupedBackground), in: .rect(cornerRadius: 16, style: .continuous))
+        .accessibilityElement(children: .combine)
     }
 }
 
@@ -143,6 +137,15 @@ struct DailySpendingChart: View {
                     )
                     .foregroundStyle(Color.primary.opacity(0.05))
                     .cornerRadius(3)
+                    .annotation(position: .bottom, spacing: 4) {
+                        // Preso à barra: o rótulo do eixo de datas saía meia barra para a direita.
+                        if day.day % 7 == 1 {
+                            Text("\(day.day)")
+                                .font(.caption2)
+                                .foregroundStyle(.secondary)
+                                .fixedSize()
+                        }
+                    }
 
                     if day.amount > .zero {
                         BarMark(
@@ -151,7 +154,7 @@ struct DailySpendingChart: View {
                             yEnd: .value("Valor", day.amount),
                             width: .ratio(0.62)
                         )
-                        .foregroundStyle(day.isFuture ? Color.primary.opacity(0.3) : Color.primary)
+                        .foregroundStyle(day.isFuture ? Color.accentColor.opacity(0.35) : Color.accentColor)
                         .cornerRadius(3)
                     }
                 }
@@ -160,11 +163,7 @@ struct DailySpendingChart: View {
                     .foregroundStyle(Color.secondary)
             }
             .chartXScale(domain: monthDate...(Calendar.current.date(byAdding: .day, value: days.count, to: monthDate) ?? monthDate))
-            .chartXAxis {
-                AxisMarks(values: [1, 8, 15, 22, 29].compactMap { index in days.first { $0.day == index }?.date.addingTimeInterval(43_200) }) { _ in
-                    AxisValueLabel(format: .dateTime.day(), anchor: .top)
-                }
-            }
+            .chartXAxis(.hidden)
             .chartYAxis(.hidden)
             .accessibilityLabel("Gastos por dia")
         }
@@ -212,7 +211,7 @@ struct SpendingBreakdownBar: View {
                     HStack(spacing: spacing) {
                         ForEach(slices) { slice in
                             RoundedRectangle(cornerRadius: 7, style: .continuous)
-                                .fill(slice.color.gradient)
+                                .fill(slice.color)
                                 .frame(width: max(available * slice.amount / total, 6))
                         }
                     }
@@ -221,7 +220,8 @@ struct SpendingBreakdownBar: View {
 
                 FlowLegend(items: slices.map { ($0.name, $0.color, $0.amount / total) })
             }
-            .accessibilityElement(children: .combine)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(slices.map { "\($0.name) \(($0.amount / total).formatted(.percent.precision(.fractionLength(0))))" }.joined(separator: ", "))
         }
     }
 }

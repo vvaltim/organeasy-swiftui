@@ -125,7 +125,7 @@ nonisolated enum EntryStyle {
     }
 }
 
-/// Rounded colored tile with a symbol (list rows and widgets).
+/// Category symbol in its own color, aligned in a fixed frame (list rows and widgets).
 struct EntryIconTile: View {
     let name: String
     let isIncome: Bool
@@ -134,10 +134,9 @@ struct EntryIconTile: View {
     var body: some View {
         let tint = EntryStyle.color(for: name, isIncome: isIncome)
         Image(systemName: EntryStyle.symbol(for: name, isIncome: isIncome))
-            .font(.system(size: size * 0.45, weight: .semibold))
+            .font(.system(size: size * 0.6, weight: .semibold))
             .foregroundStyle(tint)
             .frame(width: size, height: size)
-            .background(tint.opacity(0.16), in: .rect(cornerRadius: size * 0.3, style: .continuous))
     }
 }
 
