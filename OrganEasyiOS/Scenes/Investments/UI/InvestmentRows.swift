@@ -144,10 +144,9 @@ struct InvestmentLockedRow: View {
 
     var body: some View {
         HStack(spacing: Size.x12.rawValue) {
-            RoundedRectangle(cornerRadius: 12)
-                .fill(tint)
-                .frame(width: 40, height: 40)
+            InvestmentTile(position: position, tint: tint)
 
+            Group {
             VStack(alignment: .leading, spacing: Size.x8.rawValue) {
                 RoundedRectangle(cornerRadius: 4).fill(.primary.opacity(0.35)).frame(width: 96, height: 12)
                 RoundedRectangle(cornerRadius: 4).fill(.secondary.opacity(0.3)).frame(width: 140, height: 10)
@@ -160,16 +159,10 @@ struct InvestmentLockedRow: View {
                 RoundedRectangle(cornerRadius: 4).fill(Color.accentColor.opacity(0.4)).frame(width: 64, height: 12)
                 RoundedRectangle(cornerRadius: 4).fill(.secondary.opacity(0.3)).frame(width: 44, height: 10)
             }
+            }
+            .blur(radius: 4)
         }
         .padding(Size.x12.rawValue)
-        .blur(radius: 4)
-        .overlay(alignment: .leading) {
-            Text("#\(position)")
-                .font(.caption)
-                .fontWeight(.bold)
-                .foregroundStyle(.secondary)
-                .padding(.leading, Size.x16.rawValue)
-        }
         .overlay {
             Image(systemName: "lock.fill")
                 .foregroundStyle(.secondary)

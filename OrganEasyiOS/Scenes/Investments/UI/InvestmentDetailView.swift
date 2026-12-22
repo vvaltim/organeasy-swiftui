@@ -56,15 +56,17 @@ struct InvestmentDetailView: View {
                     .fontWeight(.bold)
                     .monospacedDigit()
                 if asset.kind != .treasury, let change = asset.changePercent {
-                    Text("\(InvestmentFormat.signedPercent(change)) hoje")
-                        .font(.subheadline)
-                        .fontWeight(.semibold)
-                        .foregroundStyle(change >= 0 ? Color("IncomeColor") : .red)
-                        .monospacedDigit()
+                    HStack(spacing: Size.x8.rawValue) {
+                        Text("\(InvestmentFormat.signedPercent(change)) hoje")
+                            .font(.subheadline)
+                            .fontWeight(.semibold)
+                            .foregroundStyle(change >= 0 ? Color("IncomeColor") : .red)
+                            .monospacedDigit()
+                        InvestmentTrendChip(trend: item.trend)
+                    }
                 }
             }
-            Spacer()
-            InvestmentTrendChip(trend: item.trend)
+            Spacer(minLength: .zero)
         }
     }
 
@@ -98,7 +100,7 @@ struct InvestmentDetailView: View {
     private var marketSection: some View {
         grid("Mercado", [
             Metric("Valor de mercado", InvestmentFormat.compactMoney(asset.marketCap)),
-            Metric("Volume", InvestmentFormat.compact(asset.volume))
+            Metric(asset.kind == .stock ? "Ações negociadas hoje" : "Volume", InvestmentFormat.compact(asset.volume))
         ])
     }
 
@@ -139,9 +141,16 @@ struct InvestmentDetailView: View {
                     .foregroundStyle(.secondary)
             }
         } else {
-            Text("Fundamentos indisponíveis para este ativo.")
-                .font(.footnote)
-                .foregroundStyle(.secondary)
+            VStack(alignment: .leading, spacing: Size.x8.rawValue) {
+                Text("Fundamentos")
+                    .font(.headline)
+                Text("Balanço ainda não publicado.")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(Size.x12.rawValue)
+                    .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 12))
+            }
         }
     }
 
@@ -164,13 +173,42 @@ struct InvestmentDetailView: View {
         }
     }
 
-    private func grid(_ title: LocalizedStringKey, _ metrics: [Metric]) -> some View {
+    @ViewBuilder
+    private func grid(_ title: LocalizedStringKey, _ all: [Metric]) -> some View {
+        let metrics = all.filter { $0.value != "–" }
+        if metrics.count == 1, let only = metrics.first {
+            single(title, only)
+        } else if !metrics.isEmpty {
+            tiles(title, metrics)
+        }
+    }
+
+    /// Um dado só ocupa a linha inteira, sem buraco ao lado.
+    private func single(_ title: LocalizedStringKey, _ metric: Metric) -> some View {
+        VStack(alignment: .leading, spacing: Size.x8.rawValue) {
+            Text(title)
+                .font(.headline)
+            HStack {
+                Text(metric.title)
+                    .foregroundStyle(.secondary)
+                Spacer()
+                Text(metric.value)
+                    .fontWeight(.semibold)
+                    .monospacedDigit()
+            }
+            .font(.subheadline)
+            .padding(Size.x12.rawValue)
+            .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 12))
+        }
+    }
+
+    private func tiles(_ title: LocalizedStringKey, _ metrics: [Metric]) -> some View {
         VStack(alignment: .leading, spacing: Size.x8.rawValue) {
             Text(title)
                 .font(.headline)
 
             LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: Size.x8.rawValue) {
-                ForEach(metrics.filter { $0.value != "–" }) { metric in
+                ForEach(metrics) { metric in
                     VStack(alignment: .leading, spacing: 2) {
                         Text(metric.title)
                             .font(.caption)
