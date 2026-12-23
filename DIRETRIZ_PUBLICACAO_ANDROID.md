@@ -2,39 +2,53 @@
 
 ## Onde estão os prints e os textos
 
-Tudo da ficha da Google Play está no GitHub, na pasta **`paraoandroid/`** da branch **`develop/nathan`** de https://github.com/vvaltim/organeasy-swiftui.git
+Tudo da ficha da Google Play está no Google Drive do dono, na pasta **[OrganEasy](https://drive.google.com/drive/folders/1infqtSkEVPVAG-sdulLCkaxmasO1K2Gm)**, dentro de [Apps na Google Play](https://drive.google.com/drive/folders/12UY-9lHulKg-XgTDqJBhRDrKGU4Ltm3y): prints por idioma, imagem de destaque, ícone, textos, guia de SEO (`LEIA-ME-SEO.md`) e `ACESSO-E-LOGIN.md`.
 
-Os prints, o banner e o ícone **não ficam neste computador** (foram apagados daqui para poupar espaço, de propósito e sem apagar no GitHub). O `git status` não mostra nada de errado: é assim mesmo. Os textos e o guia de SEO (`paraoandroid/LEIA-ME-SEO.md`) continuam aqui.
+Nada disso fica neste computador nem no git, de propósito. **Para publicar:** entre no Drive com essa conta, clique com o botão direito na pasta do app e escolha **Fazer download** (vem um .zip). Depois de publicar, apague a cópia baixada; o Drive continua com tudo.
 
-### Trazer os prints de volta
-
-Num computador novo, `git clone` já traz tudo. Neste, dentro da pasta do repositório:
-
-```bash
-git ls-files -z -- "paraoandroid" | git update-index -z --no-skip-worktree --stdin
-```
-
-```bash
-git checkout -- "paraoandroid"
-```
-
-### Apagar daqui depois de publicar (sem apagar no GitHub)
-
-```bash
-python3 /Users/nathan.oliveira/Documents/games/auto/play-loja/tira_local.py "/Users/nathan.oliveira/Documents/games/auto/organeasy-swiftui"
-```
+A pasta é privada. Não ponha prints, textos nem senhas no git.
 
 ## O que usar na Play Console
 
-| Campo | Arquivo |
+| Campo | Arquivo na pasta do Drive |
 |---|---|
-| Título, descrição curta e completa | `paraoandroid/textos/<idioma>.txt` (6 idiomas) |
-| Ícone 512 × 512 | `paraoandroid/icone-512.png` |
-| Imagem de destaque 1024 × 500 | `paraoandroid/imagem-destaque-1024x500.png` |
-| Prints de celular | `paraoandroid/<idioma>/celular/` |
-| Prints de tablet | `paraoandroid/<idioma>/tablet/` |
+| Título, descrição curta e completa | `textos/<idioma>.txt` (6 idiomas) |
+| Ícone 512 × 512 | `icone-512.png` |
+| Imagem de destaque 1024 × 500 | `imagem-destaque-1024x500.png` |
+| Prints de celular | `<idioma>/celular/` |
+| Prints de tablet | `<idioma>/tablet/` |
 | Categoria | Apps › Finanças |
 | Nome do pacote | ainda não há projeto Android; quando criar, usar `com.zptstudio.<nome>` |
+
+## Login e restrições de acesso
+
+Para preencher **Play Console › Conteúdo do app › Acesso de apps**.
+
+| Item | Resposta |
+|---|---|
+| Login | Não tem login. O app abre e funciona sem conta. |
+| O que marcar | Todas ou algumas funcionalidades têm acesso restrito (e colar os passos abaixo) |
+
+### Outras restrições
+
+- Versão grátis mostra os 3 primeiros itens do ranking; o restante exige Premium.
+- Ranking usa dados públicos de mercado (precisa de internet).
+
+### Usuário de teste
+
+Não precisa: o app não tem conta.
+
+### Como testar
+
+1. Cadastre uma conta ou lançamento.
+2. Abra a aba Investments: Get started, escolha perfil e setor, "See my ranking".
+3. No ranking, toque em Filters para ver os planos Premium.
+
+### Falta confirmar
+
+Não há pasta de código Android no projeto; confirmar o que valerá nessa versão.
+
+Informações tiradas das notas de revisão da App Store e do código em 23/12/2026. Confira na versão Android.
 
 ## Antes de enviar
 
