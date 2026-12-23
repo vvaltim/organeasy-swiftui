@@ -1,0 +1,35 @@
+TÍTULO
+OrganEasy: Budget et Factures
+
+DESCRIÇÃO CURTA
+Suivez factures, revenus et dépenses du mois, sans tableur ni banque
+
+DESCRIÇÃO COMPLETA
+Le 5 du mois, la facture arrive à échéance et vous ne savez pas si votre salaire suffit. Ouvrez OrganEasy et voyez ce qui entre, ce qui sort et ce qu’il reste, sans tableur et sans connecter votre banque.
+
+NOUVEAU : onglet Investissements. Choisissez votre profil (prudent, modéré ou audacieux), un secteur, et consultez un classement d’actions brésiliennes, de fonds, d’obligations du Trésor et de crypto avec une note de 0 à 100, le prix, la variation et des fondamentaux comme le PER et le ROE issus des bilans officiels. Ce classement est informatif et n’est pas un conseil en investissement.
+
+OrganEasy organise vos factures par mois et réunit toutes vos échéances au même endroit.
+
+MON IA
+Un onglet conçu pour montrer où en est votre mois :
+• Prévision du solde, avec ce qui est payé et ce qu’il reste à payer
+• Note du mois, selon les factures à jour et le solde
+• Prochaines échéances et factures en retard
+• Graphique des 6 derniers mois et principales dépenses
+• Analyse du mois et discussion sur vos factures
+
+FACTURES DU MOIS
+• Revenus et dépenses par mois
+• Marquez les factures comme payées d’un geste
+• Récurrences pour les factures fixes
+
+VOS DONNÉES VOUS APPARTIENNENT
+L’intelligence fonctionne sur votre appareil. L’app ne demande pas d’accès à la banque et ne vous suit pas.
+
+L’analyse et la discussion exigent un appareil compatible avec l’IA intégrée et, sans abonnement, se débloquent avec une vidéo. L’onglet Mon IA contient des publicités.
+
+Une appli de finances personnelles pour suivre vos comptes et votre argent chaque mois. Le classement d'actions brésiliennes est informatif et ne constitue pas un conseil pour investir.
+
+Abonnement facultatif pour supprimer les publicités : facturé chaque année sur votre compte et renouvelé automatiquement, sauf annulation dans Réglages au moins 24 heures à l’avance.
+Confidentialité: https://organeasyfinancas.web.app/privacidade
